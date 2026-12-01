@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "AIKIR — Indumentaria deportiva", template: "%s · AIKIR" },
-  description: "Indumentaria deportiva femenina y unisex.",
+  title: { default: "AIKIR — Indumentaria y productos deportivos", template: "%s · AIKIR" },
+  description: "Indumentaria y productos deportivos.",
 };
 
 export const viewport: Viewport = {

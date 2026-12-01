@@ -1,7 +1,7 @@
 /** Datos del sitio que no son secretos. Lo pendiente de la dueña queda vacío, no inventado. */
 export const SITE = {
   nombre: "AIKIR",
-  descripcion: "Indumentaria deportiva femenina y unisex.",
+  descripcion: "Indumentaria y productos deportivos.",
   navegacion: [
     { href: "/productos", etiqueta: "Productos" },
     { href: "/#categorias", etiqueta: "Categorías" },
