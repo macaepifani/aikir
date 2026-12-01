@@ -1,6 +1,6 @@
 # AIKIR — Guía de trabajo para Claude
 
-Ecommerce de indumentaria deportiva femenina y unisex. Tiene dos partes: la tienda pública y el panel de administración, pensado para usarse desde el celular. No hay pagos online: el pedido se envía por WhatsApp (`wa.me`) y la confirmación es manual.
+Ecommerce de indumentaria y productos deportivos. Tiene dos partes: la tienda pública y el panel de administración, pensado para usarse desde el celular. No hay pagos online: el pedido se envía por WhatsApp (`wa.me`) y la confirmación es manual.
 
 Documentos de referencia, que hay que leer antes de cada etapa:
 - `docs/brief.md`: el requerimiento original completo.
@@ -126,9 +126,10 @@ src/
 
 ## Estado actual
 
-**Etapa en curso: 1 — Base del proyecto y diseño.**
+**Etapa 1 (Base del proyecto y diseño): cerrada el 1/12/2026, diseño aprobado. Etapa en curso: 2 — Catálogo e integración con Sheets.**
 
-Alcance de la Etapa 1:
+Alcance cumplido de la Etapa 1 (referencia):
+
 1. Inicializar el proyecto con vinext para Cloudflare Workers (`create-vinext-app` o `vinext init`), con TypeScript estricto, Tailwind, ESLint, Prettier y Vitest.
 2. Crear la estructura de carpetas de arriba, `config/env.ts` validado y `.env.example`.
 3. Desplegar una página de prueba en `workers.dev` y **medir la CPU por request** (D2). Informarme el resultado antes de seguir.
@@ -141,7 +142,7 @@ Alcance de la Etapa 1:
 Todavía no se integran Sheets, el carrito real ni el administrador (Etapas 2 a 4).
 
 **Datos pendientes de la dueña**, que no se inventan y quedan como configuración vacía o marcador:
-- Logo, tipografías de marca y fotos reales de campaña y de producto.
+- Tipografías de marca (el logo ya está en `public/brand/`) y fotos reales de campaña y de producto.
 - Cuenta de Cloudflare: confirmar si existe.
 - Número de WhatsApp, correos de administración, modalidades de entrega, umbral de stock bajo y redes sociales.
 - Acceso al dominio `aikir.com.ar` en NIC Argentina.
