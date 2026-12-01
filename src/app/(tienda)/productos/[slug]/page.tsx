@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getEnv } from "@/config/env";
+import { estaEnOferta } from "@/domain/catalog";
+import { urlImagen } from "@/lib/images";
+import { formatearPrecio } from "@/lib/money";
+import { conCatalogo } from "@/services/catalog";
+import { EstadoVacio } from "@/components/tienda/EstadoVacio";
+import { ProductGrid } from "@/components/tienda/ProductGrid";
+import { SectionHeading } from "@/components/tienda/SectionHeading";
+import { SelectorVariantes } from "@/components/tienda/SelectorVariantes";
+import { Badge } from "@/components/ui/Badge";
+import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+
+export const revalidate = 300;
+
+type Params = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const r = await conCatalogo((c) => c.detalle(slug));
+  return r.estado === "ok" && r.datos ? { title: r.datos.producto.nombre } : { title: "Producto" };
+}
+
+export default async function Producto({ params }: Params) {
+  const { slug } = await params;
+  const r = await conCatalogo((c) => c.detalle(slug));
+  if (r.estado !== "ok") {
+    return (
+      <div className="contenedor py-16">
+        <EstadoVacio motivo={r.estado} volver />
+      </div>
+    );
+  }
+  if (!r.datos) notFound();
+
+  const { producto, categoria, variantes, imagenes, agotado, relacionados } = r.datos;
+  const { PUBLIC_IMAGES_BASE_URL } = getEnv();
+  const fotos = imagenes
+    .map((i) => ({ id: i.id, url: urlImagen(i.clavePublica, PUBLIC_IMAGES_BASE_URL) }))
+    .filter((f): f is { id: string; url: string } => f.url !== null);
+
+  return (
+    <div className="contenedor py-8 md:py-16">
+      <nav aria-label="Ruta" className="etiqueta mb-6 text-taupe">
+        <a href="/productos" className="hover:text-chocolate">
+          Productos
+        </a>
+        {categoria ? <span> / {categoria.nombre}</span> : null}
+      </nav>
+
+      <div className="grid gap-8 md:grid-cols-2 md:gap-14">
+        <div className="flex flex-col gap-3">
+          {fotos.length > 0 ? (
+            fotos.map((f, i) => (
+              // Etapa 5: tamaños responsive con Cloudflare Images.
+              <img
+                key={f.id}
+                src={f.url}
+                alt={`${producto.nombre}, foto ${i + 1}`}
+                loading={i === 0 ? "eager" : "lazy"}
+                decoding="async"
+                className="aspect-[3/4] w-full rounded-2xl bg-hueso object-cover"
+              />
+            ))
+          ) : (
+            <PlaceholderImage className="aspect-[3/4] w-full rounded-2xl" />
+          )}
+        </div>
+
+        <div className="flex flex-col gap-6 md:sticky md:top-28 md:self-start">
+          <div className="flex gap-2">
+            {estaEnOferta(producto) ? <Badge tipo="oferta">Oferta</Badge> : null}
+            {producto.nuevo ? <Badge tipo="nuevo">Nuevo</Badge> : null}
+          </div>
+          <h1 className="text-5xl md:text-6xl">{producto.nombre}</h1>
+          <p className="flex items-baseline gap-3 text-xl">
+            {estaEnOferta(producto) ? (
+              <>
+                <span className="font-medium text-oferta">
+                  {formatearPrecio(producto.precioOferta as number)}
+                </span>
+                <span className="text-taupe line-through">{formatearPrecio(producto.precio)}</span>
+              </>
+            ) : (
+              <span>{formatearPrecio(producto.precio)}</span>
+            )}
+          </p>
+          {producto.descripcion ? (
+            <p className="max-w-prose whitespace-pre-line leading-relaxed text-chocolate/85">
+              {producto.descripcion}
+            </p>
+          ) : null}
+
+          {agotado ? (
+            <p className="etiqueta rounded-full border border-arena px-6 py-4 text-center text-taupe">
+              Agotado por ahora
+            </p>
+          ) : (
+            <SelectorVariantes
+              variantes={variantes.map((v) => ({
+                id: v.id,
+                talle: v.talle,
+                color: v.color,
+                codigoColor: v.codigoColor,
+              }))}
+            />
+          )}
+        </div>
+      </div>
+
+      {relacionados.length > 0 ? (
+        <section className="mt-20 md:mt-28">
+          <SectionHeading etiqueta="Te puede gustar" titulo="Productos relacionados" />
+          <ProductGrid productos={relacionados} imagenesBase={PUBLIC_IMAGES_BASE_URL} />
+        </section>
+      ) : null}
+    </div>
+  );
+}

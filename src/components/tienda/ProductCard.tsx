@@ -1,22 +1,28 @@
-import Image from "next/image";
 import Link from "next/link";
+import type { TarjetaProducto } from "@/domain/catalog";
 import { formatearPrecio } from "@/lib/money";
-import type { TarjetaProducto } from "@/lib/marcadores";
 import { Badge } from "@/components/ui/Badge";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 
-export function ProductCard({ producto }: { producto: TarjetaProducto }) {
-  const enOferta = producto.precio !== null && producto.precioOferta !== null;
+interface Props {
+  producto: TarjetaProducto;
+  /** URL completa de la foto principal; null si el producto no tiene foto o falta configurar */
+  imagenUrl: string | null;
+}
+
+export function ProductCard({ producto, imagenUrl }: Props) {
+  const enOferta = producto.precioOferta !== null;
   return (
     <Link href={`/productos/${producto.slug}`} className="group flex flex-col gap-4">
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-hueso">
-        {producto.imagen ? (
-          <Image
-            src={producto.imagen}
+        {imagenUrl ? (
+          // Etapa 5: se reemplaza por tamaños responsive (400/800/1200) con Cloudflare Images.
+          <img
+            src={imagenUrl}
             alt={producto.nombre}
-            fill
-            sizes="(min-width: 1024px) 25vw, 50vw"
-            className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
         ) : (
           <PlaceholderImage className="size-full transition-transform duration-700 ease-out group-hover:scale-105" />
@@ -29,9 +35,7 @@ export function ProductCard({ producto }: { producto: TarjetaProducto }) {
       <div className="flex flex-col gap-1">
         <h3 className="font-sans text-sm font-medium tracking-normal">{producto.nombre}</h3>
         <p className="flex items-baseline gap-2 text-sm">
-          {producto.precio === null ? (
-            <span className="text-taupe">Precio pendiente</span>
-          ) : enOferta ? (
+          {enOferta ? (
             <>
               <span className="font-medium text-oferta">
                 {formatearPrecio(producto.precioOferta as number)}

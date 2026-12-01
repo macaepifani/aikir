@@ -15,6 +15,8 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       IMAGES: bindings.images(),
       VINEXT_KV_CACHE: bindings.kv(),
+      // Snapshot del catálogo (Etapa 2)
+      CATALOG_KV: bindings.kv(),
       // Variables no secretas. Los secretos se declaran con bindings.secret() y se cargan con `wrangler secret put`.
       SITE_URL: bindings.text("https://aikir.aikirinfo.workers.dev"),
     },

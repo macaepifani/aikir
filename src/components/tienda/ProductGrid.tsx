@@ -1,12 +1,19 @@
-import type { TarjetaProducto } from "@/lib/marcadores";
+import type { TarjetaProducto } from "@/domain/catalog";
+import { urlImagen } from "@/lib/images";
 import { ProductCard } from "./ProductCard";
 
-export function ProductGrid({ productos }: { productos: TarjetaProducto[] }) {
+interface Props {
+  productos: TarjetaProducto[];
+  /** Base pública de las imágenes (PUBLIC_IMAGES_BASE_URL) */
+  imagenesBase?: string;
+}
+
+export function ProductGrid({ productos, imagenesBase }: Props) {
   return (
     <ul className="grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
       {productos.map((p) => (
         <li key={p.slug}>
-          <ProductCard producto={p} />
+          <ProductCard producto={p} imagenUrl={urlImagen(p.imagen, imagenesBase)} />
         </li>
       ))}
     </ul>
