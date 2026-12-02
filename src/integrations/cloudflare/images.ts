@@ -2,6 +2,7 @@ import {
   ANCHOS,
   type Ancho,
   type ImageProcessingService,
+  quitarMetadatosWebp,
   type VersionesProcesadas,
 } from "@/domain/imagenes";
 
@@ -63,7 +64,8 @@ export class CloudflareImageProcessing implements ImageProcessingService {
         quality: CALIDAD_WEBP,
         ...(sinFondo ? { background: "#ffffff" } : {}),
       });
-      return await new Response(r.image()).arrayBuffer();
+      // Cloudflare Images conserva los metadatos de la foto original: se eliminan acá (GPS, cámara, fecha).
+      return quitarMetadatosWebp(await new Response(r.image()).arrayBuffer());
     } catch (e) {
       const codigo = (e as { code?: number }).code;
       throw new ProcesamientoImagenError(

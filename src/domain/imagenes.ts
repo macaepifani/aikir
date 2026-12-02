@@ -127,3 +127,51 @@ export interface ImageStorageService {
   deletePrivado(claves: string[]): Promise<void>;
   deletePublico(claves: string[]): Promise<void>;
 }
+
+const leerU32 = (b: Uint8Array, o: number) =>
+  (b[o] ?? 0) | ((b[o + 1] ?? 0) << 8) | ((b[o + 2] ?? 0) << 16) | (((b[o + 3] ?? 0) << 24) >>> 0);
+
+const escribirU32 = (b: Uint8Array, o: number, v: number) => {
+  b[o] = v & 0xff;
+  b[o + 1] = (v >>> 8) & 0xff;
+  b[o + 2] = (v >>> 16) & 0xff;
+  b[o + 3] = (v >>> 24) & 0xff;
+};
+
+/**
+ * Quita los metadatos personales de un WebP: los bloques EXIF (ubicación GPS, marca y modelo de la
+ * cámara, fecha) y XMP. Conserva la imagen y el perfil de color (ICCP). Es una operación sobre el
+ * contenedor: NO recodifica los píxeles, así que la prenda queda idéntica.
+ * Si el archivo no es un WebP válido lo devuelve sin cambios.
+ */
+export function quitarMetadatosWebp(entrada: ArrayBuffer): ArrayBuffer {
+  const b = new Uint8Array(entrada);
+  if (b.length < 20 || ascii(b, 0, 4) !== "RIFF" || ascii(b, 8, 12) !== "WEBP") return entrada;
+
+  const partes: Uint8Array[] = [];
+  let pos = 12;
+  while (pos + 8 <= b.length) {
+    const id = ascii(b, pos, pos + 4);
+    const tam = leerU32(b, pos + 4);
+    const total = 8 + tam + (tam % 2);
+    if (pos + 8 + tam > b.length) return entrada; // archivo truncado
+    if (id !== "EXIF" && id !== "XMP ") {
+      const chunk = b.slice(pos, Math.min(pos + total, b.length));
+      // Cabecera extendida: apaga los indicadores de EXIF (0x08) y XMP (0x04)
+      if (id === "VP8X" && chunk.length > 8) chunk[8] = (chunk[8] ?? 0) & ~0x0c;
+      partes.push(chunk);
+    }
+    pos += total;
+  }
+
+  const cuerpo = partes.reduce((s, p) => s + p.length, 0);
+  const salida = new Uint8Array(12 + cuerpo);
+  salida.set(b.slice(0, 12));
+  escribirU32(salida, 4, 4 + cuerpo); // tamaño RIFF = "WEBP" + chunks
+  let o = 12;
+  for (const p of partes) {
+    salida.set(p, o);
+    o += p.length;
+  }
+  return salida.buffer;
+}
