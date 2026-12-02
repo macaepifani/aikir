@@ -126,7 +126,7 @@ src/
 
 ## Estado actual
 
-**Etapa 1 (Base del proyecto y diseño): cerrada el 1/12/2026, diseño aprobado. Etapa en curso: 2 — Catálogo e integración con Sheets.**
+**Etapas 1 a 5 cerradas (diseño, catálogo con Sheets, carrito y WhatsApp, panel de administración, fotos). Etapa en curso: 6 — Testing, SEO, seguridad, dominio y despliegue.** Pendiente de la 6: conectar `aikir.com.ar` (el dominio todavía no está agregado a Cloudflare) y pasar Access, fotos y `SITE_URL` al dominio nuevo (ver `docs/despliegue.md`).
 
 Alcance cumplido de la Etapa 1 (referencia):
 

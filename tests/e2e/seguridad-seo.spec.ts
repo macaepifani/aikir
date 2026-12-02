@@ -133,21 +133,25 @@ test.describe("SEO", () => {
       "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
       "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) Safari/604.1",
     ];
-    for (const ua of agentes) {
-      const html = await (await request.get("/", { headers: { "User-Agent": ua } })).text();
-      const finHead = html.indexOf("</head>");
-      expect(finHead, ua).toBeGreaterThan(0);
-      for (const marca of [
-        "<title",
-        'name="description"',
-        'property="og:title"',
-        'property="og:image"',
-      ]) {
-        const pos = html.indexOf(marca);
-        expect(pos, `${marca} debe estar en el <head> para ${ua}`).toBeGreaterThan(-1);
-        expect(pos, `${marca} debe estar antes de </head> para ${ua}`).toBeLessThan(finHead);
+    const catalogo = await (await request.get("/productos")).text();
+    const producto = catalogo.match(/href="(\/productos\/[^"]+)"/)?.[1];
+    const rutas = ["/", "/productos", ...(producto ? [producto] : [])];
+    for (const ruta of rutas)
+      for (const ua of agentes) {
+        const html = await (await request.get(ruta, { headers: { "User-Agent": ua } })).text();
+        const finHead = html.indexOf("</head>");
+        expect(finHead, ua).toBeGreaterThan(0);
+        for (const marca of [
+          "<title",
+          'name="description"',
+          'property="og:title"',
+          'property="og:image"',
+        ]) {
+          const pos = html.indexOf(marca);
+          expect(pos, `${marca} debe estar en el <head> para ${ua}`).toBeGreaterThan(-1);
+          expect(pos, `${marca} debe estar antes de </head> para ${ua}`).toBeLessThan(finHead);
+        }
       }
-    }
   });
 
   test("carrito y checkout no se indexan", async ({ page }) => {

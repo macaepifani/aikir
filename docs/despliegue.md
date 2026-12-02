@@ -94,3 +94,14 @@ npm run dev          # http://localhost:5173
 ```
 Las variables secretas locales van en `.dev.vars` (ignorado por git; nunca se sube). Las transformaciones de imagen usan el
 servicio real de Cloudflare incluso en local, así que hace falta tener sesión iniciada (`npx cf login`).
+
+## SEO y vista previa de WhatsApp (nota técnica)
+
+El título, la descripción y la imagen para compartir tienen que estar dentro del `<head>` del HTML inicial para que WhatsApp,
+Facebook y Google los lean. vinext envía los metadatos **dinámicos** (`generateMetadata`) dentro del `<body>` a los clientes que
+no reconoce como rastreadores, y como las páginas se guardan en caché (ISR) esa versión se reparte a todos. Por eso:
+
+- El layout raíz usa metadatos **estáticos** (`export const metadata`), que siempre van al `<head>`.
+- `next.config.ts` tiene `htmlLimitedBots: /.*/`, que hace que todo cliente con User-Agent reciba los dinámicos (los de cada producto) en el `<head>`.
+- Un cliente que no envía User-Agent (no lo hace ningún navegador ni rastreador real) puede recibir los metadatos de un producto en el `<body>`.
+- Lo cubre el test `tests/e2e/seguridad-seo.spec.ts` («título y etiquetas dentro del head»). Si se actualiza `vinext`, volver a correrlo.

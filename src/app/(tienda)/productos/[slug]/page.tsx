@@ -44,7 +44,10 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       title: producto.nombre,
       description: descripcion,
       url: `/productos/${producto.slug}`,
-      ...(foto ? { images: [{ url: foto, width: 1200, height: 1800, alt: producto.nombre }] } : {}),
+      // Sin foto del producto se usa la imagen de AIKIR (un openGraph propio reemplaza al del layout)
+      images: foto
+        ? [{ url: foto, width: 1200, height: 1800, alt: producto.nombre }]
+        : [{ url: "/og.png", width: 1200, height: 630, alt: "AIKIR" }],
     },
   };
 }
