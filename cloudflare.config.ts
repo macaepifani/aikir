@@ -24,6 +24,10 @@ export default defineConfig({
       GOOGLE_SHEETS_SPREADSHEET_ID: bindings.text("1MopD0fFDR8oPj1E-J3YnciQoOd_u50cEgF9_sN_NASA"),
       // Secretos: se cargan con `wrangler secret put` (ver docs/google-sheets.md)
       GOOGLE_SERVICE_ACCOUNT_EMAIL: bindings.secret(),
+      // Cloudflare Access (Etapa 4). El AUD y el dominio del equipo se cargan al crear la aplicación de Access.
+      CF_ACCESS_TEAM_DOMAIN: bindings.secret(),
+      CF_ACCESS_AUD: bindings.secret(),
+      ADMIN_EMAILS: bindings.secret(),
       GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: bindings.secret(),
     },
   }),

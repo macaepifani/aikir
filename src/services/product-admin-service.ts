@@ -17,8 +17,8 @@ import type {
 } from "@/validation/admin";
 
 export class NoEncontradoError extends Error {
-  constructor(qué: string) {
-    super(`${qué} no encontrado`);
+  constructor(mensaje: string) {
+    super(mensaje);
     this.name = "NoEncontradoError";
   }
 }
@@ -172,7 +172,7 @@ export class ProductAdminService {
   private buscarProducto(l: LecturaAdmin, id: string): { producto: Product; fila: number } {
     const producto = l.snapshot.productos.find((p) => p.id === id);
     const fila = indiceFilas(l.filas.Productos).get(id);
-    if (!producto || !fila) throw new NoEncontradoError("Producto");
+    if (!producto || !fila) throw new NoEncontradoError("Producto no encontrado");
     return { producto, fila };
   }
 
@@ -180,7 +180,7 @@ export class ProductAdminService {
     const lectura = await this.o.store.leer();
     const { snapshot, filas } = lectura;
     const { producto, fila } = this.buscarProducto(lectura, id);
-    if (producto.eliminado) throw new NoEncontradoError("Producto");
+    if (producto.eliminado) throw new NoEncontradoError("Producto no encontrado");
     if (producto.fechaActualizacion !== input.expectedUpdatedAt) throw new ConflictoError();
     this.categoriaExiste(snapshot, input.categoriaId);
 
@@ -211,7 +211,7 @@ export class ProductAdminService {
         if (v.id) {
           const actual = resultado.get(v.id);
           const numero = filaVar.get(v.id);
-          if (!actual || !numero) throw new NoEncontradoError("Variante");
+          if (!actual || !numero) throw new NoEncontradoError("Variante no encontrada");
           if (v.expectedUpdatedAt && actual.fechaActualizacion !== v.expectedUpdatedAt) {
             throw new ConflictoError();
           }
@@ -255,7 +255,8 @@ export class ProductAdminService {
   ) {
     const lectura = await this.o.store.leer();
     const { producto, fila } = this.buscarProducto(lectura, id);
-    if (producto.eliminado && !permitirEliminado) throw new NoEncontradoError("Producto");
+    if (producto.eliminado && !permitirEliminado)
+      throw new NoEncontradoError("Producto no encontrado");
     if (producto.fechaActualizacion !== esperado) throw new ConflictoError();
     const nuevo = { ...cambiar(producto), fechaActualizacion: this.fecha() };
     await this.aplicar([{ pestana: "Productos", fila, valores: filaProducto(nuevo) }]);
@@ -276,7 +277,7 @@ export class ProductAdminService {
       vistos.add(item.variantId);
       const actual = snapshot.variantes.find((v) => v.id === item.variantId);
       const fila = filaVar.get(item.variantId);
-      if (!actual || !fila) throw new NoEncontradoError("Variante");
+      if (!actual || !fila) throw new NoEncontradoError("Variante no encontrada");
       if (actual.fechaActualizacion !== item.expectedUpdatedAt) throw new ConflictoError();
       cambios.push({
         pestana: "Variantes",
@@ -312,7 +313,7 @@ export class ProductAdminService {
     const { snapshot, filas } = await this.o.store.leer();
     const actual = snapshot.categorias.find((c) => c.id === id);
     const fila = indiceFilas(filas.Categorias).get(id);
-    if (!actual || !fila) throw new NoEncontradoError("Categoría");
+    if (!actual || !fila) throw new NoEncontradoError("Categoría no encontrada");
     if (
       snapshot.categorias.some(
         (c) => c.id !== id && c.nombre.toLowerCase() === input.nombre.toLowerCase(),
