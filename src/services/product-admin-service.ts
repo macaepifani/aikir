@@ -1,7 +1,15 @@
-import type { Category, CatalogSnapshot, Product, ProductVariant } from "@/domain/types";
+import type {
+  Category,
+  CatalogSnapshot,
+  Product,
+  ProductImage,
+  ProductVariant,
+} from "@/domain/types";
 import { generarId, slugificar } from "@/lib/ids";
 import {
   filaCategoria,
+  filaImagen,
+  filaVacia,
   filaProducto,
   filaVariante,
   indiceFilas,
@@ -324,5 +332,112 @@ export class ProductAdminService {
     await this.aplicar([
       { pestana: "Categorias", fila, valores: filaCategoria({ ...actual, ...input }) },
     ]);
+  }
+
+  // ───────────── Fotos (filas de la pestaña Imagenes) ─────────────
+
+  private imagenesDe(snapshot: CatalogSnapshot, productoId: string): ProductImage[] {
+    return snapshot.imagenes
+      .filter((i) => i.productoId === productoId)
+      .sort((a, b) => a.orden - b.orden);
+  }
+
+  /** Registra una foto aprobada. Es idempotente: si el id ya existe no duplica la fila. */
+  async registrarImagen(datos: {
+    productoId: string;
+    imagenId: string;
+    claveOriginal: string;
+    clavePublica: string;
+    tipo: ProductImage["tipo"];
+  }): Promise<ProductImage> {
+    const lectura = await this.o.store.leer();
+    this.buscarProducto(lectura, datos.productoId);
+    const existente = lectura.snapshot.imagenes.find((i) => i.id === datos.imagenId);
+    if (existente) return existente;
+
+    const actuales = this.imagenesDe(lectura.snapshot, datos.productoId);
+    const imagen: ProductImage = {
+      id: datos.imagenId,
+      productoId: datos.productoId,
+      claveOriginal: datos.claveOriginal,
+      // La versión procesada y la pública son el mismo archivo (la de 1200 px, las demás derivan de su nombre).
+      claveProcesada: datos.clavePublica,
+      clavePublica: datos.clavePublica,
+      orden: (actuales.at(-1)?.orden ?? 0) + 1,
+      esPrincipal: actuales.length === 0,
+      tipo: datos.tipo,
+      fechaCarga: this.fecha(),
+    };
+    await this.aplicar([
+      {
+        pestana: "Imagenes",
+        fila: siguienteFila(lectura.filas.Imagenes),
+        valores: filaImagen(imagen),
+      },
+    ]);
+    return imagen;
+  }
+
+  /** Reordena las fotos y define la principal (siempre hay exactamente una). */
+  async ordenarImagenes(productoId: string, ids: string[], principalId: string): Promise<void> {
+    const lectura = await this.o.store.leer();
+    this.buscarProducto(lectura, productoId);
+    const actuales = this.imagenesDe(lectura.snapshot, productoId);
+    const mismas =
+      ids.length === actuales.length &&
+      new Set(ids).size === ids.length &&
+      actuales.every((i) => ids.includes(i.id));
+    if (!mismas) {
+      throw new ValidacionNegocioError(
+        "La lista de fotos no coincide con las del producto",
+        "fotos",
+      );
+    }
+    if (!ids.includes(principalId)) {
+      throw new ValidacionNegocioError("La foto principal no pertenece al producto", "fotos");
+    }
+    const filaImg = indiceFilas(lectura.filas.Imagenes);
+    const cambios: CambioFila[] = ids.map((id, i) => {
+      const img = actuales.find((x) => x.id === id) as ProductImage;
+      return {
+        pestana: "Imagenes",
+        fila: filaImg.get(id) as number,
+        valores: filaImagen({ ...img, orden: i + 1, esPrincipal: id === principalId }),
+      };
+    });
+    await this.aplicar(cambios);
+  }
+
+  /**
+   * Quita una foto del producto. La fila se deja vacía (no se desplazan las demás) y, si era la
+   * principal, la primera de las restantes pasa a serlo. Devuelve las claves para borrar de R2.
+   */
+  async quitarImagenRegistro(productoId: string, imagenId: string): Promise<ProductImage> {
+    const lectura = await this.o.store.leer();
+    this.buscarProducto(lectura, productoId);
+    const actuales = this.imagenesDe(lectura.snapshot, productoId);
+    const quitada = actuales.find((i) => i.id === imagenId);
+    const filaImg = indiceFilas(lectura.filas.Imagenes);
+    if (!quitada || !filaImg.has(imagenId)) throw new NoEncontradoError("Foto no encontrada");
+
+    const resto = actuales.filter((i) => i.id !== imagenId);
+    const cambios: CambioFila[] = [
+      {
+        pestana: "Imagenes",
+        fila: filaImg.get(imagenId) as number,
+        valores: filaVacia("Imagenes"),
+      },
+      ...resto.map((img, i) => ({
+        pestana: "Imagenes" as const,
+        fila: filaImg.get(img.id) as number,
+        valores: filaImagen({
+          ...img,
+          orden: i + 1,
+          esPrincipal: quitada.esPrincipal ? i === 0 : img.esPrincipal,
+        }),
+      })),
+    ];
+    await this.aplicar(cambios);
+    return quitada;
   }
 }

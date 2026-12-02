@@ -1,4 +1,4 @@
-import type { Category, Product, ProductVariant } from "@/domain/types";
+import type { Category, Product, ProductImage, ProductVariant } from "@/domain/types";
 import type { Celda } from "./parse";
 import { ENCABEZADOS, type Pestana } from "./schema";
 
@@ -60,3 +60,18 @@ export const filaCategoria = (c: Category): Celda[] => [
   c.orden,
   c.activo,
 ];
+
+export const filaImagen = (i: ProductImage): Celda[] => [
+  i.id,
+  i.productoId,
+  i.claveOriginal,
+  i.claveProcesada,
+  i.clavePublica,
+  i.orden,
+  i.esPrincipal,
+  i.tipo,
+  i.fechaCarga,
+];
+
+/** Fila vacía de la pestaña: así se «quita» una foto sin desplazar las demás filas de la planilla. */
+export const filaVacia = (pestana: Pestana): Celda[] => ENCABEZADOS[pestana].map(() => "");

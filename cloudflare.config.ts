@@ -13,12 +13,18 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
-      IMAGES: bindings.images(),
+      // En desarrollo, las transformaciones usan el servicio real de Cloudflare (no hay versión local).
+      IMAGES: bindings.images({ dev: { remote: true } }),
+      // Fotos: originales y vistas previas (PRIVADO) y versiones aprobadas para la tienda (público)
+      R2_ORIGINALES: bindings.r2({ name: "aikir-originales" }),
+      R2_PUBLICO: bindings.r2({ name: "aikir-publico" }),
       VINEXT_KV_CACHE: bindings.kv(),
       // Snapshot del catálogo (Etapa 2)
       CATALOG_KV: bindings.kv(),
       // Variables no secretas. Los secretos se declaran con bindings.secret() y se cargan con `wrangler secret put`.
       SITE_URL: bindings.text("https://aikir.aikirinfo.workers.dev"),
+      PUBLIC_IMAGES_BASE_URL: bindings.text("https://pub-582a2dfacc334b769b64dfebc8ad1656.r2.dev"),
+      BG_REMOVAL_PROVIDER: bindings.text("cloudflare"),
       WHATSAPP_NUMBER: bindings.text("5492613878428"),
       DELIVERY_OPTIONS: bindings.text("Envío a domicilio;Retiro;Envíos a todo el país"),
       GOOGLE_SHEETS_SPREADSHEET_ID: bindings.text("1MopD0fFDR8oPj1E-J3YnciQoOd_u50cEgF9_sN_NASA"),

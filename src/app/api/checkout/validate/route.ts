@@ -1,4 +1,5 @@
 import { getEnv } from "@/config/env";
+import { claveConAncho } from "@/domain/imagenes";
 import { urlImagen } from "@/lib/images";
 import { esOrigenPermitido } from "@/lib/origin";
 import { getCheckoutService } from "@/services/catalog";
@@ -38,7 +39,7 @@ export async function POST(request: Request): Promise<Response> {
       problemas: r.problemas,
       lineas: r.lineas.map(({ imagen, ...linea }) => ({
         ...linea,
-        imagenUrl: urlImagen(imagen, env.PUBLIC_IMAGES_BASE_URL),
+        imagenUrl: urlImagen(imagen && claveConAncho(imagen, 400), env.PUBLIC_IMAGES_BASE_URL),
       })),
     });
   } catch (e) {

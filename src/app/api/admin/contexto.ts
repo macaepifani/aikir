@@ -4,6 +4,8 @@ import { getEnv } from "@/config/env";
 import { esOrigenPermitido } from "@/lib/origin";
 import { autenticarAdmin } from "@/services/admin-auth";
 import { crearAdminService } from "@/services/admin";
+import { crearImagenesService } from "@/services/imagenes";
+import { ErrorDeProcesamiento, type ImagenesAdminService } from "@/services/imagenes-admin-service";
 import {
   ConflictoError,
   NoEncontradoError,
@@ -23,9 +25,7 @@ export const revalidarTienda = () => revalidatePath("/", "layout");
  * Puerta de entrada de TODO endpoint de administración: verifica el origen (en operaciones que
  * modifican) y la identidad con Cloudflare Access en cada llamada. Devuelve el servicio o una respuesta de error.
  */
-export async function contextoAdmin(
-  request: Request,
-): Promise<{ servicio: ProductAdminService; email: string } | Response> {
+async function verificar(request: Request): Promise<{ email: string } | Response> {
   if (request.method !== "GET") {
     const env = getEnv();
     if (!esOrigenPermitido(request.headers, env.SITE_URL, new URL(request.url).host)) {
@@ -39,9 +39,28 @@ export async function contextoAdmin(
       auth.status,
     );
   }
+  return { email: auth.email };
+}
+
+export async function contextoAdmin(
+  request: Request,
+): Promise<{ servicio: ProductAdminService; email: string } | Response> {
+  const v = await verificar(request);
+  if (v instanceof Response) return v;
   const servicio = crearAdminService(revalidarTienda);
   if (!servicio) return json({ error: "El catálogo no está configurado" }, 503);
-  return { servicio, email: auth.email };
+  return { servicio, email: v.email };
+}
+
+/** Igual que contextoAdmin, pero entrega el servicio de fotos. */
+export async function contextoImagenes(
+  request: Request,
+): Promise<{ servicio: ImagenesAdminService; email: string } | Response> {
+  const v = await verificar(request);
+  if (v instanceof Response) return v;
+  const servicio = crearImagenesService(revalidarTienda);
+  if (!servicio) return json({ error: "El catálogo no está configurado" }, 503);
+  return { servicio, email: v.email };
 }
 
 /** Traduce errores a respuestas con mensajes claros y sin detalles internos. */
@@ -56,6 +75,13 @@ export function responderError(e: unknown): Response {
     );
   }
   if (e instanceof ConflictoError) return json({ error: e.message, conflicto: true }, 409);
+  if (e instanceof ErrorDeProcesamiento) {
+    console.error(
+      "[admin] procesamiento de imagen",
+      e.causa instanceof Error ? e.causa.message : e.causa,
+    );
+    return json({ error: e.message }, 422);
+  }
   if (e instanceof NoEncontradoError) return json({ error: e.message }, 404);
   if (e instanceof ValidacionNegocioError) return json({ error: e.message, campo: e.campo }, 422);
   if (e instanceof Error && e.name === "GoogleSheetsError") {

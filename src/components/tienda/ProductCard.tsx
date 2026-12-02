@@ -8,9 +8,11 @@ interface Props {
   producto: TarjetaProducto;
   /** URL completa de la foto principal; null si el producto no tiene foto o falta configurar */
   imagenUrl: string | null;
+  /** Versiones de 400/800/1200 px; el navegador elige la más liviana que alcance */
+  imagenSrcSet?: string;
 }
 
-export function ProductCard({ producto, imagenUrl }: Props) {
+export function ProductCard({ producto, imagenUrl, imagenSrcSet }: Props) {
   const enOferta = producto.precioOferta !== null;
   return (
     <Link href={`/productos/${producto.slug}`} className="group flex flex-col gap-4">
@@ -19,6 +21,8 @@ export function ProductCard({ producto, imagenUrl }: Props) {
           // Etapa 5: se reemplaza por tamaños responsive (400/800/1200) con Cloudflare Images.
           <img
             src={imagenUrl}
+            srcSet={imagenSrcSet}
+            sizes="(min-width: 1024px) 25vw, 50vw"
             alt={producto.nombre}
             loading="lazy"
             decoding="async"

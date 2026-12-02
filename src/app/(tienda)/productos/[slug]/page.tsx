@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getEnv } from "@/config/env";
 import { estaEnOferta } from "@/domain/catalog";
+import { claveConAncho, srcSet } from "@/domain/imagenes";
 import { urlImagen } from "@/lib/images";
 import { formatearPrecio } from "@/lib/money";
 import { conCatalogo } from "@/services/catalog";
@@ -42,8 +43,12 @@ export default async function Producto({ params }: Params) {
   const { producto, categoria, variantes, imagenes, agotado, relacionados } = r.datos;
   const { PUBLIC_IMAGES_BASE_URL } = getEnv();
   const fotos = imagenes
-    .map((i) => ({ id: i.id, url: urlImagen(i.clavePublica, PUBLIC_IMAGES_BASE_URL) }))
-    .filter((f): f is { id: string; url: string } => f.url !== null);
+    .map((i) => ({
+      id: i.id,
+      url: urlImagen(claveConAncho(i.clavePublica, 800), PUBLIC_IMAGES_BASE_URL),
+      srcSet: PUBLIC_IMAGES_BASE_URL ? srcSet(i.clavePublica, PUBLIC_IMAGES_BASE_URL) : undefined,
+    }))
+    .filter((f): f is { id: string; url: string; srcSet: string | undefined } => f.url !== null);
 
   return (
     <div className="contenedor py-8 md:py-16">
@@ -62,6 +67,8 @@ export default async function Producto({ params }: Params) {
               <img
                 key={f.id}
                 src={f.url}
+                srcSet={f.srcSet}
+                sizes="(min-width: 768px) 50vw, 100vw"
                 alt={`${producto.nombre}, foto ${i + 1}`}
                 loading={i === 0 ? "eager" : "lazy"}
                 decoding="async"

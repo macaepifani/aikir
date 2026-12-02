@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getEnv } from "@/config/env";
 import { leerPanelAdmin } from "@/services/admin";
+import { quitarFondoConfigurado } from "@/services/imagenes";
+import { FotosProducto } from "@/components/admin/FotosProducto";
 import { EstadoProducto } from "@/components/admin/EstadoProducto";
 import { ProductoForm } from "@/components/admin/ProductoForm";
 
@@ -18,6 +21,11 @@ export default async function EditarProducto({ params }: Props) {
   const producto = panel.productos.find((p) => p.id === id);
   if (!producto) notFound();
   const variantes = panel.variantes.filter((v) => v.productoId === id);
+  const { PUBLIC_IMAGES_BASE_URL } = getEnv();
+  const fotos = panel.imagenes
+    .filter((i) => i.productoId === id)
+    .sort((a, b) => a.orden - b.orden)
+    .map((i) => ({ id: i.id, clave: i.clavePublica, esPrincipal: i.esPrincipal, tipo: i.tipo }));
 
   return (
     <div className="flex max-w-2xl flex-col gap-6">
@@ -62,6 +70,15 @@ export default async function EditarProducto({ params }: Props) {
           }}
         />
       )}
+
+      {!producto.eliminado && PUBLIC_IMAGES_BASE_URL ? (
+        <FotosProducto
+          productoId={producto.id}
+          fotos={fotos}
+          imagenesBase={PUBLIC_IMAGES_BASE_URL}
+          quitarFondoDisponible={quitarFondoConfigurado()}
+        />
+      ) : null}
     </div>
   );
 }
