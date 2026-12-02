@@ -14,6 +14,21 @@ test.describe("Tienda pública", () => {
     expect(errores, errores.join("\n")).toEqual([]);
   });
 
+  test("el botón flotante de WhatsApp está en todas las páginas de la tienda y abre el chat de AIKIR", async ({
+    page,
+  }) => {
+    for (const ruta of ["/", "/productos", "/carrito"]) {
+      await page.goto(ruta, { waitUntil: "networkidle" });
+      const boton = page.locator('a.fixed[aria-label="Escribinos por WhatsApp"]');
+      await expect(boton).toBeVisible();
+      const href = (await boton.getAttribute("href")) ?? "";
+      expect(href).toMatch(/^https:\/\/wa\.me\/5492613878428\?text=/);
+      expect(decodeURIComponent(href)).toContain("Hola AIKIR");
+      expect(await boton.getAttribute("target")).toBe("_blank");
+      expect(await boton.getAttribute("rel")).toContain("noopener");
+    }
+  });
+
   test("el menú móvil abre y muestra las cuatro secciones", async ({ page, isMobile }) => {
     test.skip(!isMobile, "solo en celular");
     await page.goto("/", { waitUntil: "networkidle" });
