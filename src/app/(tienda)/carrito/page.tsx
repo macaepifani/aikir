@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CartView } from "@/components/tienda/CartView";
 
-export const metadata: Metadata = { title: "Carrito" };
+export const metadata: Metadata = { title: "Carrito", robots: { index: false } };
 
 export default function Carrito() {
   return (

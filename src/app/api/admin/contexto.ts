@@ -3,6 +3,7 @@ import { ZodError } from "zod";
 import { getEnv } from "@/config/env";
 import { esOrigenPermitido } from "@/lib/origin";
 import { autenticarAdmin } from "@/services/admin-auth";
+import { aplicarLimite } from "@/services/limite";
 import { crearAdminService } from "@/services/admin";
 import { crearImagenesService } from "@/services/imagenes";
 import { ErrorDeProcesamiento, type ImagenesAdminService } from "@/services/imagenes-admin-service";
@@ -26,6 +27,8 @@ export const revalidarTienda = () => revalidatePath("/", "layout");
  * modifican) y la identidad con Cloudflare Access en cada llamada. Devuelve el servicio o una respuesta de error.
  */
 async function verificar(request: Request): Promise<{ email: string } | Response> {
+  const excedido = await aplicarLimite(request, "admin");
+  if (excedido) return excedido;
   if (request.method !== "GET") {
     const env = getEnv();
     if (!esOrigenPermitido(request.headers, env.SITE_URL, new URL(request.url).host)) {

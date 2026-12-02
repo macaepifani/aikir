@@ -18,6 +18,9 @@ export default defineConfig({
       // Fotos: originales y vistas previas (PRIVADO) y versiones aprobadas para la tienda (público)
       R2_ORIGINALES: bindings.r2({ name: "aikir-originales" }),
       R2_PUBLICO: bindings.r2({ name: "aikir-publico" }),
+      // Límite de solicitudes por IP (Etapa 6): pedidos del carrito y panel de administración
+      RATE_CHECKOUT: bindings.rateLimit({ namespace: "1001", simple: { limit: 60, period: 60 } }),
+      RATE_ADMIN: bindings.rateLimit({ namespace: "1002", simple: { limit: 120, period: 60 } }),
       VINEXT_KV_CACHE: bindings.kv(),
       // Snapshot del catálogo (Etapa 2)
       CATALOG_KV: bindings.kv(),

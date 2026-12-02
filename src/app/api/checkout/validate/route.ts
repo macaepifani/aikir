@@ -3,6 +3,7 @@ import { claveConAncho } from "@/domain/imagenes";
 import { urlImagen } from "@/lib/images";
 import { esOrigenPermitido } from "@/lib/origin";
 import { getCheckoutService } from "@/services/catalog";
+import { aplicarLimite } from "@/services/limite";
 import { solicitudValidacionSchema } from "@/validation/checkout";
 
 const CABECERAS = { "Cache-Control": "no-store" };
@@ -15,6 +16,9 @@ const responder = (cuerpo: unknown, status = 200) =>
  * por el servidor. No recibe ni registra datos del comprador.
  */
 export async function POST(request: Request): Promise<Response> {
+  const excedido = await aplicarLimite(request, "checkout");
+  if (excedido) return excedido;
+
   const env = getEnv();
   if (!esOrigenPermitido(request.headers, env.SITE_URL, new URL(request.url).host)) {
     return responder({ error: "Solicitud no permitida" }, 403);

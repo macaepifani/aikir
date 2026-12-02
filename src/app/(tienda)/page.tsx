@@ -1,4 +1,5 @@
 import { getEnv } from "@/config/env";
+import { jsonLdOrganizacion, serializarJsonLd } from "@/domain/seo";
 import { urlImagen } from "@/lib/images";
 import { conCatalogo } from "@/services/catalog";
 import { EstadoVacio } from "@/components/tienda/EstadoVacio";
@@ -25,8 +26,16 @@ export default async function Home() {
   });
   const datos = resultado.estado === "ok" ? resultado.datos : null;
 
+  const sitio = getEnv().SITE_URL.replace(/\/+$/, "");
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializarJsonLd(jsonLdOrganizacion(sitio, `${sitio}/brand/logo-negro.png`)),
+        }}
+      />
       {/* HERO */}
       <section className="relative isolate flex min-h-[calc(100dvh-4rem)] items-end overflow-hidden bg-negro text-crema md:min-h-[calc(100dvh-5rem)]">
         <PlaceholderImage

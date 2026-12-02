@@ -1,10 +1,25 @@
 import type { Metadata, Viewport } from "next";
+import { getEnv } from "@/config/env";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: { default: "AIKIR — Indumentaria y productos deportivos", template: "%s · AIKIR" },
-  description: "Indumentaria y productos deportivos.",
-};
+const DESCRIPCION = "Indumentaria y productos deportivos.";
+
+export function generateMetadata(): Metadata {
+  return {
+    metadataBase: new URL(getEnv().SITE_URL),
+    title: { default: "AIKIR — Indumentaria y productos deportivos", template: "%s · AIKIR" },
+    description: DESCRIPCION,
+    openGraph: {
+      type: "website",
+      locale: "es_AR",
+      siteName: "AIKIR",
+      title: "AIKIR — Indumentaria y productos deportivos",
+      description: DESCRIPCION,
+      images: [{ url: "/og.png", width: 1200, height: 630, alt: "AIKIR" }],
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#faf7f2",

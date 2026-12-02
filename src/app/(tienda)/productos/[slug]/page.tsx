@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getEnv } from "@/config/env";
-import { estaEnOferta } from "@/domain/catalog";
+import { estaEnOferta, precioVigente } from "@/domain/catalog";
 import { claveConAncho, srcSet } from "@/domain/imagenes";
+import { jsonLdProducto, resumirDescripcion, serializarJsonLd } from "@/domain/seo";
 import { urlImagen } from "@/lib/images";
 import { formatearPrecio } from "@/lib/money";
 import { conCatalogo } from "@/services/catalog";
@@ -26,7 +27,26 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const r = await conCatalogo((c) => c.detalle(slug));
-  return r.estado === "ok" && r.datos ? { title: r.datos.producto.nombre } : { title: "Producto" };
+  if (r.estado !== "ok" || !r.datos) return { title: "Producto" };
+
+  const { producto, imagenes } = r.datos;
+  const { PUBLIC_IMAGES_BASE_URL } = getEnv();
+  const foto = imagenes[0] ? urlImagen(imagenes[0].clavePublica, PUBLIC_IMAGES_BASE_URL) : null;
+  const descripcion = producto.descripcion
+    ? resumirDescripcion(producto.descripcion)
+    : `${producto.nombre} en AIKIR.`;
+  return {
+    title: producto.nombre,
+    description: descripcion,
+    alternates: { canonical: `/productos/${producto.slug}` },
+    openGraph: {
+      type: "website",
+      title: producto.nombre,
+      description: descripcion,
+      url: `/productos/${producto.slug}`,
+      ...(foto ? { images: [{ url: foto, width: 1200, height: 1800, alt: producto.nombre }] } : {}),
+    },
+  };
 }
 
 export default async function Producto({ params }: Params) {
@@ -51,8 +71,24 @@ export default async function Producto({ params }: Params) {
     }))
     .filter((f): f is { id: string; url: string; srcSet: string | undefined } => f.url !== null);
 
+  const url = `${getEnv().SITE_URL.replace(/\/+$/, "")}/productos/${producto.slug}`;
+  const datosEstructurados = jsonLdProducto({
+    nombre: producto.nombre,
+    descripcion: producto.descripcion,
+    url,
+    imagenes: imagenes
+      .map((i) => urlImagen(i.clavePublica, PUBLIC_IMAGES_BASE_URL))
+      .filter((u): u is string => u !== null),
+    precio: precioVigente(producto),
+    disponible: !agotado,
+  });
+
   return (
     <div className="contenedor py-8 md:py-16">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializarJsonLd(datosEstructurados) }}
+      />
       <nav aria-label="Ruta" className="etiqueta mb-6 text-taupe">
         <a href="/productos" className="hover:text-chocolate">
           Productos

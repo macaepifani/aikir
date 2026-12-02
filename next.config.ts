@@ -1,5 +1,46 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {};
+const produccion = process.env.NODE_ENV === "production";
+
+/**
+ * Política de seguridad de contenido. Solo el propio sitio, más las fotos públicas de R2.
+ * `unsafe-inline` en scripts y estilos es necesario porque el framework inyecta el estado de la
+ * página en línea; se compensa con `object-src 'none'`, `base-uri`, `form-action` y `frame-ancestors`.
+ */
+const csp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.r2.dev https://img.aikir.com.ar",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(produccion ? ["upgrade-insecure-requests"] : []),
+].join("; ");
+
+const nextConfig: NextConfig = {
+  async headers() {
+    if (!produccion) return [];
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: csp },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+          },
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+        ],
+      },
+    ];
+  },
+};
 
 export default nextConfig;
