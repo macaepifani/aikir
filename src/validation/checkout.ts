@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { requiereDireccion } from "@/domain/entrega";
 
+// Zod intenta compilar los esquemas con «new Function»; nuestra política de seguridad (CSP) no permite
+// eval y Workers tampoco. Se desactiva esa optimización para no generar violaciones en el navegador.
+z.config({ jitless: true });
+
 /** Lo único que el navegador envía al servidor: variante y cantidad. Sin precios ni datos personales. */
 export const solicitudValidacionSchema = z.object({
   items: z

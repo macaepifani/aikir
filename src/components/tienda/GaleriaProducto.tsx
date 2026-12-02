@@ -72,13 +72,7 @@ export function GaleriaProducto({ nombre, fotos }: { nombre: string; fotos: Foto
           className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {fotos.map((f, i) => (
-            <li
-              key={f.id}
-              role="group"
-              aria-roledescription="foto"
-              aria-label={`${i + 1} de ${total}`}
-              className="w-full shrink-0 snap-center"
-            >
+            <li key={f.id} className="w-full shrink-0 snap-center">
               <img
                 src={f.url}
                 srcSet={f.srcSet}

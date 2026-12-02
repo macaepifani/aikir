@@ -10,9 +10,12 @@ interface Props {
   imagenUrl: string | null;
   /** Versiones de 400/800/1200 px; el navegador elige la más liviana que alcance */
   imagenSrcSet?: string;
+  /** Nivel del título según dónde esté la tarjeta (2 si la página solo tiene un h1; 3 bajo un h2) */
+  nivelTitulo?: 2 | 3;
 }
 
-export function ProductCard({ producto, imagenUrl, imagenSrcSet }: Props) {
+export function ProductCard({ producto, imagenUrl, imagenSrcSet, nivelTitulo = 3 }: Props) {
+  const Titulo = nivelTitulo === 2 ? "h2" : "h3";
   const enOferta = producto.precioOferta !== null;
   return (
     <Link href={`/productos/${producto.slug}`} className="group flex flex-col gap-4">
@@ -37,7 +40,7 @@ export function ProductCard({ producto, imagenUrl, imagenSrcSet }: Props) {
         </div>
       </div>
       <div className="flex flex-col gap-1">
-        <h3 className="font-sans text-sm font-medium tracking-normal">{producto.nombre}</h3>
+        <Titulo className="font-sans text-sm font-medium tracking-normal">{producto.nombre}</Titulo>
         <p className="flex items-baseline gap-2 text-sm">
           {enOferta ? (
             <>

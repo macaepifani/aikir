@@ -17,7 +17,7 @@ export function Footer({ whatsappUrl }: Props) {
         </div>
 
         <nav aria-label="Pie de página" className="flex flex-col gap-3">
-          <p className="etiqueta text-taupe">Tienda</p>
+          <p className="etiqueta text-arena">Tienda</p>
           {SITE.navegacion.map((item) => (
             <Link key={item.href} href={item.href} className="text-sm hover:text-arena">
               {item.etiqueta}
@@ -26,7 +26,7 @@ export function Footer({ whatsappUrl }: Props) {
         </nav>
 
         <div className="flex flex-col gap-3">
-          <p className="etiqueta text-taupe">Seguinos</p>
+          <p className="etiqueta text-arena">Seguinos</p>
           {SITE.redes.map((red) => (
             <a
               key={red.nombre}
@@ -51,7 +51,7 @@ export function Footer({ whatsappUrl }: Props) {
         </div>
       </div>
       <div className="border-t border-white/10 py-6">
-        <p className="contenedor text-xs text-taupe">
+        <p className="contenedor text-xs text-arena">
           © {new Date().getFullYear()} AIKIR. Todos los derechos reservados.
         </p>
       </div>

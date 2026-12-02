@@ -234,7 +234,11 @@ export function CatalogoFiltrable({ items, categorias, facetas, imagenesBase }: 
       </p>
 
       {visibles.length > 0 ? (
-        <ProductGrid productos={visibles.map((v) => v.tarjeta)} imagenesBase={imagenesBase} />
+        <ProductGrid
+          productos={visibles.map((v) => v.tarjeta)}
+          imagenesBase={imagenesBase}
+          nivelTitulo={2}
+        />
       ) : (
         <EstadoVacio motivo="sin-productos" />
       )}

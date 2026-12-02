@@ -124,6 +124,32 @@ test.describe("SEO", () => {
     );
   });
 
+  test("el título y las etiquetas para compartir están dentro del <head> del HTML inicial (WhatsApp, Facebook, Google)", async ({
+    request,
+  }) => {
+    const agentes = [
+      "WhatsApp/2.23.20.0",
+      "facebookexternalhit/1.1",
+      "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) Safari/604.1",
+    ];
+    for (const ua of agentes) {
+      const html = await (await request.get("/", { headers: { "User-Agent": ua } })).text();
+      const finHead = html.indexOf("</head>");
+      expect(finHead, ua).toBeGreaterThan(0);
+      for (const marca of [
+        "<title",
+        'name="description"',
+        'property="og:title"',
+        'property="og:image"',
+      ]) {
+        const pos = html.indexOf(marca);
+        expect(pos, `${marca} debe estar en el <head> para ${ua}`).toBeGreaterThan(-1);
+        expect(pos, `${marca} debe estar antes de </head> para ${ua}`).toBeLessThan(finHead);
+      }
+    }
+  });
+
   test("carrito y checkout no se indexan", async ({ page }) => {
     for (const ruta of ["/carrito", "/checkout"]) {
       await page.goto(ruta);

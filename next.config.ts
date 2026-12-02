@@ -22,6 +22,10 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Metadatos (título, descripción, Open Graph) SIEMPRE dentro del <head> del HTML inicial.
+  // Por defecto se «transmiten» dentro del <body> y, como las páginas se guardan en caché, también
+  // los rastreadores y la vista previa de WhatsApp/Facebook los recibían ahí.
+  htmlLimitedBots: /.*/,
   async headers() {
     if (!produccion) return [];
     return [
