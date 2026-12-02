@@ -1,0 +1,327 @@
+import type { Category, CatalogSnapshot, Product, ProductVariant } from "@/domain/types";
+import { generarId, slugificar } from "@/lib/ids";
+import {
+  filaCategoria,
+  filaProducto,
+  filaVariante,
+  indiceFilas,
+  siguienteFila,
+} from "@/repositories/sheets/escritura";
+import type { AdminStore, CambioFila, LecturaAdmin } from "@/repositories/types";
+import type {
+  ActualizarProductoInput,
+  CambioStockInput,
+  CategoriaInput,
+  CrearProductoInput,
+  VarianteInput,
+} from "@/validation/admin";
+
+export class NoEncontradoError extends Error {
+  constructor(qué: string) {
+    super(`${qué} no encontrado`);
+    this.name = "NoEncontradoError";
+  }
+}
+/** Alguien más modificó el dato mientras se editaba: hay que recargar. */
+export class ConflictoError extends Error {
+  constructor() {
+    super("Otra persona modificó este dato. Recargá la página y volvé a intentar.");
+    this.name = "ConflictoError";
+  }
+}
+export class ValidacionNegocioError extends Error {
+  constructor(
+    mensaje: string,
+    readonly campo?: string,
+  ) {
+    super(mensaje);
+    this.name = "ValidacionNegocioError";
+  }
+}
+
+export interface OpcionesAdmin {
+  store: AdminStore;
+  ahora?: () => Date;
+  nuevoId?: typeof generarId;
+  /** Se ejecuta después de cada escritura (regenerar caché, revalidar páginas) */
+  alCambiar?: () => Promise<void>;
+}
+
+const claveCombinacion = (v: { talle: string; color: string }) =>
+  `${v.talle.trim().toLowerCase()}|${v.color.trim().toLowerCase()}`;
+
+function slugUnico(base: string, existentes: Set<string>): string {
+  const raiz = base || "producto";
+  if (!existentes.has(raiz)) return raiz;
+  for (let n = 2; ; n++) {
+    const candidato = `${raiz}-${n}`;
+    if (!existentes.has(candidato)) return candidato;
+  }
+}
+
+/**
+ * Operaciones de escritura del panel. Cada operación lee los datos actuales de la fuente, valida,
+ * arma TODOS los cambios y los aplica en una sola llamada (batchUpdate) para evitar estados a medias.
+ * Ninguna fila se borra físicamente.
+ */
+export class ProductAdminService {
+  private readonly ahora: () => Date;
+  private readonly nuevoId: typeof generarId;
+
+  constructor(private readonly o: OpcionesAdmin) {
+    this.ahora = o.ahora ?? (() => new Date());
+    this.nuevoId = o.nuevoId ?? generarId;
+  }
+
+  private fecha = () => this.ahora().toISOString();
+
+  /** Datos actuales para el panel (incluye productos inactivos y eliminados). */
+  async leerPanel(): Promise<CatalogSnapshot> {
+    return (await this.o.store.leer()).snapshot;
+  }
+
+  private async aplicar(cambios: CambioFila[]) {
+    await this.o.store.escribir(cambios);
+    await this.o.alCambiar?.();
+  }
+
+  private validarVariantes(variantes: Pick<VarianteInput, "talle" | "color">[]) {
+    const vistas = new Set<string>();
+    for (const v of variantes) {
+      const k = claveCombinacion(v);
+      if (vistas.has(k)) {
+        throw new ValidacionNegocioError(
+          `La combinación talle ${v.talle} y color ${v.color} está repetida`,
+          "variantes",
+        );
+      }
+      vistas.add(k);
+    }
+  }
+
+  private categoriaExiste(s: CatalogSnapshot, id: string) {
+    if (!s.categorias.some((c) => c.id === id)) {
+      throw new ValidacionNegocioError("La categoría elegida no existe", "categoriaId");
+    }
+  }
+
+  async crearProducto(input: CrearProductoInput): Promise<{ id: string; slug: string }> {
+    const { snapshot, filas } = await this.o.store.leer();
+    this.categoriaExiste(snapshot, input.categoriaId);
+    this.validarVariantes(input.variantes);
+
+    const ahora = this.fecha();
+    const id = this.nuevoId("prd");
+    const slug = slugUnico(
+      slugificar(input.nombre),
+      new Set(snapshot.productos.map((p) => p.slug)),
+    );
+    const producto: Product = {
+      id,
+      nombre: input.nombre,
+      slug,
+      descripcion: input.descripcion,
+      categoriaId: input.categoriaId,
+      precio: input.precio,
+      precioOferta: input.precioOferta,
+      destacado: input.destacado,
+      nuevo: input.nuevo,
+      activo: input.activo,
+      eliminado: false,
+      fechaCreacion: ahora,
+      fechaActualizacion: ahora,
+    };
+
+    const cambios: CambioFila[] = [
+      {
+        pestana: "Productos",
+        fila: siguienteFila(filas.Productos),
+        valores: filaProducto(producto),
+      },
+    ];
+    const primera = siguienteFila(filas.Variantes);
+    input.variantes.forEach((v, i) =>
+      cambios.push({
+        pestana: "Variantes",
+        fila: primera + i,
+        valores: filaVariante(this.armarVariante(v, id, this.nuevoId("var"), ahora)),
+      }),
+    );
+    await this.aplicar(cambios);
+    return { id, slug };
+  }
+
+  private armarVariante(
+    v: VarianteInput,
+    productoId: string,
+    id: string,
+    ahora: string,
+  ): ProductVariant {
+    return {
+      id,
+      productoId,
+      talle: v.talle,
+      color: v.color,
+      codigoColor: v.codigoColor.toUpperCase(),
+      stock: v.stock,
+      activo: v.activo,
+      fechaActualizacion: ahora,
+    };
+  }
+
+  private buscarProducto(l: LecturaAdmin, id: string): { producto: Product; fila: number } {
+    const producto = l.snapshot.productos.find((p) => p.id === id);
+    const fila = indiceFilas(l.filas.Productos).get(id);
+    if (!producto || !fila) throw new NoEncontradoError("Producto");
+    return { producto, fila };
+  }
+
+  async actualizarProducto(id: string, input: ActualizarProductoInput): Promise<void> {
+    const lectura = await this.o.store.leer();
+    const { snapshot, filas } = lectura;
+    const { producto, fila } = this.buscarProducto(lectura, id);
+    if (producto.eliminado) throw new NoEncontradoError("Producto");
+    if (producto.fechaActualizacion !== input.expectedUpdatedAt) throw new ConflictoError();
+    this.categoriaExiste(snapshot, input.categoriaId);
+
+    const ahora = this.fecha();
+    const actualizado: Product = {
+      ...producto,
+      nombre: input.nombre,
+      descripcion: input.descripcion,
+      categoriaId: input.categoriaId,
+      precio: input.precio,
+      precioOferta: input.precioOferta,
+      destacado: input.destacado,
+      nuevo: input.nuevo,
+      activo: input.activo,
+      fechaActualizacion: ahora, // el slug no cambia aunque cambie el nombre
+    };
+    const cambios: CambioFila[] = [
+      { pestana: "Productos", fila, valores: filaProducto(actualizado) },
+    ];
+
+    if (input.variantes) {
+      const existentes = snapshot.variantes.filter((v) => v.productoId === id);
+      const resultado = new Map(existentes.map((v) => [v.id, v] as const));
+      const filaVar = indiceFilas(filas.Variantes);
+      let proxima = siguienteFila(filas.Variantes);
+
+      for (const v of input.variantes) {
+        if (v.id) {
+          const actual = resultado.get(v.id);
+          const numero = filaVar.get(v.id);
+          if (!actual || !numero) throw new NoEncontradoError("Variante");
+          if (v.expectedUpdatedAt && actual.fechaActualizacion !== v.expectedUpdatedAt) {
+            throw new ConflictoError();
+          }
+          const nueva = { ...this.armarVariante(v, id, v.id, ahora) };
+          resultado.set(v.id, nueva);
+          cambios.push({ pestana: "Variantes", fila: numero, valores: filaVariante(nueva) });
+        } else {
+          const nueva = this.armarVariante(v, id, this.nuevoId("var"), ahora);
+          resultado.set(nueva.id, nueva);
+          cambios.push({ pestana: "Variantes", fila: proxima++, valores: filaVariante(nueva) });
+        }
+      }
+      this.validarVariantes([...resultado.values()]);
+    }
+    await this.aplicar(cambios);
+  }
+
+  /** Publica o despublica sin tocar el resto de los datos. */
+  async cambiarPublicacion(id: string, activo: boolean, expectedUpdatedAt: string): Promise<void> {
+    await this.modificarProducto(id, expectedUpdatedAt, (p) => ({ ...p, activo }));
+  }
+
+  /** Baja lógica: la fila se conserva y las fotos de R2 no se tocan. */
+  async eliminarProducto(id: string, expectedUpdatedAt: string): Promise<void> {
+    await this.modificarProducto(id, expectedUpdatedAt, (p) => ({
+      ...p,
+      eliminado: true,
+      activo: false,
+    }));
+  }
+
+  async restaurarProducto(id: string, expectedUpdatedAt: string): Promise<void> {
+    await this.modificarProducto(id, expectedUpdatedAt, (p) => ({ ...p, eliminado: false }), true);
+  }
+
+  private async modificarProducto(
+    id: string,
+    esperado: string,
+    cambiar: (p: Product) => Product,
+    permitirEliminado = false,
+  ) {
+    const lectura = await this.o.store.leer();
+    const { producto, fila } = this.buscarProducto(lectura, id);
+    if (producto.eliminado && !permitirEliminado) throw new NoEncontradoError("Producto");
+    if (producto.fechaActualizacion !== esperado) throw new ConflictoError();
+    const nuevo = { ...cambiar(producto), fechaActualizacion: this.fecha() };
+    await this.aplicar([{ pestana: "Productos", fila, valores: filaProducto(nuevo) }]);
+  }
+
+  /** Actualiza el stock de varias variantes en una sola escritura. */
+  async actualizarStock(input: CambioStockInput): Promise<void> {
+    const { snapshot, filas } = await this.o.store.leer();
+    const filaVar = indiceFilas(filas.Variantes);
+    const ahora = this.fecha();
+    const vistos = new Set<string>();
+    const cambios: CambioFila[] = [];
+
+    for (const item of input.items) {
+      if (vistos.has(item.variantId)) {
+        throw new ValidacionNegocioError("Hay una variante repetida en los cambios");
+      }
+      vistos.add(item.variantId);
+      const actual = snapshot.variantes.find((v) => v.id === item.variantId);
+      const fila = filaVar.get(item.variantId);
+      if (!actual || !fila) throw new NoEncontradoError("Variante");
+      if (actual.fechaActualizacion !== item.expectedUpdatedAt) throw new ConflictoError();
+      cambios.push({
+        pestana: "Variantes",
+        fila,
+        valores: filaVariante({ ...actual, stock: item.stock, fechaActualizacion: ahora }),
+      });
+    }
+    await this.aplicar(cambios);
+  }
+
+  async crearCategoria(input: CategoriaInput): Promise<{ id: string; slug: string }> {
+    const { snapshot, filas } = await this.o.store.leer();
+    if (snapshot.categorias.some((c) => c.nombre.toLowerCase() === input.nombre.toLowerCase())) {
+      throw new ValidacionNegocioError("Ya existe una categoría con ese nombre", "nombre");
+    }
+    const id = this.nuevoId("cat");
+    const slug = slugUnico(
+      slugificar(input.nombre),
+      new Set(snapshot.categorias.map((c) => c.slug)),
+    );
+    const categoria: Category = { id, slug, imagen: null, ...input };
+    await this.aplicar([
+      {
+        pestana: "Categorias",
+        fila: siguienteFila(filas.Categorias),
+        valores: filaCategoria(categoria),
+      },
+    ]);
+    return { id, slug };
+  }
+
+  async actualizarCategoria(id: string, input: CategoriaInput): Promise<void> {
+    const { snapshot, filas } = await this.o.store.leer();
+    const actual = snapshot.categorias.find((c) => c.id === id);
+    const fila = indiceFilas(filas.Categorias).get(id);
+    if (!actual || !fila) throw new NoEncontradoError("Categoría");
+    if (
+      snapshot.categorias.some(
+        (c) => c.id !== id && c.nombre.toLowerCase() === input.nombre.toLowerCase(),
+      )
+    ) {
+      throw new ValidacionNegocioError("Ya existe una categoría con ese nombre", "nombre");
+    }
+    await this.aplicar([
+      { pestana: "Categorias", fila, valores: filaCategoria({ ...actual, ...input }) },
+    ]);
+  }
+}

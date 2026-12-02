@@ -46,3 +46,25 @@ export interface SnapshotStore {
   leer(): Promise<CatalogSnapshot | null>;
   guardar(snapshot: CatalogSnapshot): Promise<void>;
 }
+
+/** Una celda o fila a escribir: pestaña, número de fila en la planilla y valores en el orden de los encabezados. */
+export interface CambioFila {
+  pestana: "Productos" | "Variantes" | "Imagenes" | "Categorias";
+  fila: number;
+  valores: (string | number | boolean | null)[];
+}
+
+export interface LecturaAdmin {
+  /** Incluye productos inactivos y eliminados (el panel los necesita) */
+  snapshot: CatalogSnapshot;
+  /** Filas crudas de cada pestaña, para ubicar y ampliar filas */
+  filas: Record<CambioFila["pestana"], (string | number | boolean | null)[][]>;
+}
+
+/** Acceso de lectura/escritura para el panel de administración. */
+export interface AdminStore {
+  /** Lee SIEMPRE desde la fuente (no desde la caché) para trabajar con datos actuales. */
+  leer(): Promise<LecturaAdmin>;
+  /** Aplica todos los cambios en una sola operación. */
+  escribir(cambios: CambioFila[]): Promise<void>;
+}

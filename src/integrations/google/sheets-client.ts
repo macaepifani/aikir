@@ -57,12 +57,29 @@ export class SheetsClient {
     return salida;
   }
 
-  private async conReintentos(url: string): Promise<Response> {
+  /**
+   * Escribe varios rangos en UNA sola llamada (atómica). Siempre RAW: Sheets no interpreta fórmulas
+   * ni convierte textos (nunca USER_ENTERED).
+   */
+  async batchUpdate(
+    data: { range: string; values: (string | number | boolean | null)[][] }[],
+  ): Promise<void> {
+    if (data.length === 0) return;
+    const url = `${API}/${encodeURIComponent(this.cred.spreadsheetId)}/values:batchUpdate`;
+    await this.conReintentos(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ valueInputOption: "RAW", data }),
+    });
+  }
+
+  private async conReintentos(url: string, init: RequestInit = {}): Promise<Response> {
     let ultimo: GoogleSheetsError | undefined;
     for (let intento = 0; intento <= MAX_REINTENTOS; intento++) {
       if (intento > 0) await this.pausa(2 ** (intento - 1) * 500);
       const res = await this.fetcher(url, {
-        headers: { Authorization: `Bearer ${await this.obtenerToken()}` },
+        ...init,
+        headers: { ...init.headers, Authorization: `Bearer ${await this.obtenerToken()}` },
       });
       if (res.ok) return res;
       if (res.status === 401) this.token = null;
