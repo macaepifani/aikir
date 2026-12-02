@@ -7,6 +7,7 @@ import { urlImagen } from "@/lib/images";
 import { formatearPrecio } from "@/lib/money";
 import { conCatalogo } from "@/services/catalog";
 import { EstadoVacio } from "@/components/tienda/EstadoVacio";
+import { GaleriaProducto } from "@/components/tienda/GaleriaProducto";
 import { ProductGrid } from "@/components/tienda/ProductGrid";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { SelectorVariantes } from "@/components/tienda/SelectorVariantes";
@@ -60,25 +61,11 @@ export default async function Producto({ params }: Params) {
       </nav>
 
       <div className="grid gap-8 md:grid-cols-2 md:gap-14">
-        <div className="flex flex-col gap-3">
-          {fotos.length > 0 ? (
-            fotos.map((f, i) => (
-              // Etapa 5: tamaños responsive con Cloudflare Images.
-              <img
-                key={f.id}
-                src={f.url}
-                srcSet={f.srcSet}
-                sizes="(min-width: 768px) 50vw, 100vw"
-                alt={`${producto.nombre}, foto ${i + 1}`}
-                loading={i === 0 ? "eager" : "lazy"}
-                decoding="async"
-                className="aspect-[3/4] w-full rounded-2xl bg-hueso object-cover"
-              />
-            ))
-          ) : (
-            <PlaceholderImage className="aspect-[3/4] w-full rounded-2xl" />
-          )}
-        </div>
+        {fotos.length > 0 ? (
+          <GaleriaProducto nombre={producto.nombre} fotos={fotos} />
+        ) : (
+          <PlaceholderImage className="aspect-[3/4] w-full rounded-2xl" />
+        )}
 
         <div className="flex flex-col gap-6 md:sticky md:top-28 md:self-start">
           <div className="flex gap-2">
