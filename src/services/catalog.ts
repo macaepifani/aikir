@@ -4,6 +4,7 @@ import { SheetsClient } from "@/integrations/google/sheets-client";
 import { KvSnapshotStore } from "@/repositories/kv/kv-snapshot-store";
 import { SheetsCatalogSource } from "@/repositories/sheets/sheets-catalog-source";
 import { CatalogService } from "./catalog-service";
+import { CheckoutService } from "./checkout-service";
 
 let instancia: CatalogService | null | undefined;
 
@@ -50,4 +51,14 @@ export async function conCatalogo<T>(
     console.error("[catalogo] no disponible", e instanceof Error ? e.message : e);
     return { estado: "error" };
   }
+}
+
+let checkout: CheckoutService | null | undefined;
+
+/** Servicio de validación del carrito; null si el catálogo todavía no está configurado. */
+export function getCheckoutService(): CheckoutService | null {
+  if (checkout !== undefined) return checkout;
+  const catalogo = getCatalogService();
+  checkout = catalogo ? new CheckoutService(catalogo) : null;
+  return checkout;
 }

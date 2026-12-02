@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SITE } from "@/config/site";
+import { useCart } from "@/features/cart/useCart";
 import { Logo } from "./Logo";
 
 export function Header() {
   const [abierto, setAbierto] = useState(false);
+  const { unidades } = useCart();
 
   useEffect(() => {
     document.body.style.overflow = abierto ? "hidden" : "";
@@ -58,8 +60,12 @@ export function Header() {
 
           <Link
             href="/carrito"
-            aria-label="Ver carrito"
-            className="-mr-3 inline-flex size-12 items-center justify-center"
+            aria-label={
+              unidades > 0
+                ? `Ver carrito, ${unidades} ${unidades === 1 ? "producto" : "productos"}`
+                : "Ver carrito"
+            }
+            className="-mr-3 inline-flex size-12 items-center justify-center relative"
           >
             <svg
               width="24"

@@ -103,6 +103,8 @@ export default async function Producto({ params }: Params) {
             </p>
           ) : (
             <SelectorVariantes
+              productId={producto.id}
+              nombre={producto.nombre}
               variantes={variantes.map((v) => ({
                 id: v.id,
                 talle: v.talle,
