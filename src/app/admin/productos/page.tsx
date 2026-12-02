@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getEnv } from "@/config/env";
 import { estadoStock, stockTotal } from "@/domain/admin";
 import { leerPanelAdmin } from "@/services/admin";
 import { ProductoLista } from "@/components/admin/ProductoLista";
@@ -14,7 +13,6 @@ export default async function Productos() {
   if (panel === null || panel === "error") {
     return <p className="rounded-xl bg-crema p-5">No se pudo leer la planilla.</p>;
   }
-  const { LOW_STOCK_THRESHOLD } = getEnv();
   const categorias = new Map(panel.categorias.map((c) => [c.id, c.nombre]));
   const filas = [...panel.productos]
     .sort((a, b) => b.fechaActualizacion.localeCompare(a.fechaActualizacion))
@@ -27,7 +25,7 @@ export default async function Productos() {
       activo: p.activo,
       eliminado: p.eliminado,
       destacado: p.destacado,
-      estadoStock: estadoStock(stockTotal(panel, p.id), LOW_STOCK_THRESHOLD),
+      estadoStock: estadoStock(stockTotal(panel, p.id)),
     }));
 
   return (

@@ -24,13 +24,7 @@ export interface ProductoStock {
 const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Edición de stock pensada para el celular: botones grandes y un solo botón para guardar todo. */
-export function StockEditor({
-  productos,
-  umbral,
-}: {
-  productos: ProductoStock[];
-  umbral?: number;
-}) {
+export function StockEditor({ productos }: { productos: ProductoStock[] }) {
   const router = useRouter();
   const [busqueda, setBusqueda] = useState("");
   const [soloAgotados, setSoloAgotados] = useState(false);
@@ -126,12 +120,7 @@ export function StockEditor({
                 {p.variantes.map((v) => {
                   const valor = actual(v);
                   const modificado = v.id in cambios;
-                  const estado =
-                    valor === 0
-                      ? "Agotado"
-                      : umbral !== undefined && valor <= umbral
-                        ? "Stock bajo"
-                        : null;
+                  const estado = valor === 0 ? "Agotado" : null;
                   return (
                     <li
                       key={v.id}

@@ -29,7 +29,6 @@ const envSchema = z.object({
   CF_ACCESS_TEAM_DOMAIN: opcional(z.string().url()),
   CF_ACCESS_AUD: opcional(z.string().min(1)),
   ADMIN_EMAILS: opcional(z.string().min(1)),
-  LOW_STOCK_THRESHOLD: opcional(z.coerce.number().int().min(0)),
   // Etapa 5
   PUBLIC_IMAGES_BASE_URL: opcional(z.string().url()),
   BG_REMOVAL_PROVIDER: z.preprocess(

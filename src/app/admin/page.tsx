@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { getEnv } from "@/config/env";
 import { calcularResumen } from "@/domain/admin";
 import { leerPanelAdmin } from "@/services/admin";
 import { ActualizarCatalogo } from "@/components/admin/ActualizarCatalogo";
@@ -39,14 +38,13 @@ export default async function Dashboard() {
       </p>
     );
   }
-  const { LOW_STOCK_THRESHOLD } = getEnv();
-  const r = calcularResumen(panel, LOW_STOCK_THRESHOLD);
+  const r = calcularResumen(panel);
 
   return (
     <div className="flex flex-col gap-10">
       <h1 className="text-4xl md:text-6xl">Inicio</h1>
 
-      <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+      <section aria-label="Indicadores" className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5">
         <Indicador valor={r.activos} etiqueta="Productos activos" href="/admin/productos" />
         <Indicador
           valor={r.sinStock}
@@ -54,19 +52,8 @@ export default async function Dashboard() {
           href="/admin/stock"
           alerta={r.sinStock > 0}
         />
-        <Indicador
-          valor={r.stockBajo ?? "—"}
-          etiqueta={r.stockBajo === null ? "Stock bajo (sin umbral)" : "Stock bajo"}
-          href="/admin/stock"
-        />
         <Indicador valor={r.destacados} etiqueta="Destacados" href="/admin/productos" />
       </section>
-
-      {r.stockBajo === null ? (
-        <p className="text-sm text-taupe">
-          El umbral de «stock bajo» todavía no está definido. Cuando lo indiques, aparece acá.
-        </p>
-      ) : null}
 
       <section aria-label="Accesos rápidos" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[

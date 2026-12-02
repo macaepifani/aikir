@@ -46,7 +46,6 @@ function cumple(p: FilaProducto, f: Filtro): boolean {
 
 const ETIQUETA_STOCK: Record<EstadoStock, string> = {
   agotado: "Sin stock",
-  bajo: "Stock bajo",
   ok: "",
 };
 
