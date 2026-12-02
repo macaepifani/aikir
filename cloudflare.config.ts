@@ -19,6 +19,10 @@ export default defineConfig({
       CATALOG_KV: bindings.kv(),
       // Variables no secretas. Los secretos se declaran con bindings.secret() y se cargan con `wrangler secret put`.
       SITE_URL: bindings.text("https://aikir.aikirinfo.workers.dev"),
+      GOOGLE_SHEETS_SPREADSHEET_ID: bindings.text("1MopD0fFDR8oPj1E-J3YnciQoOd_u50cEgF9_sN_NASA"),
+      // Secretos: se cargan con `wrangler secret put` (ver docs/google-sheets.md)
+      GOOGLE_SERVICE_ACCOUNT_EMAIL: bindings.secret(),
+      GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY: bindings.secret(),
     },
   }),
 });

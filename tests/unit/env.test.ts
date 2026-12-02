@@ -21,3 +21,15 @@ describe("parseEnv", () => {
     ).toThrow(/WHATSAPP_NUMBER/);
   });
 });
+
+describe("parseEnv: secretos pegados con saltos de línea", () => {
+  it("recorta espacios y saltos de línea antes de validar", () => {
+    const env = parseEnv({
+      SITE_URL: "https://ejemplo.test\n",
+      GOOGLE_SERVICE_ACCOUNT_EMAIL: "cuenta@proyecto-ficticio.iam.gserviceaccount.com\r\n",
+    });
+    expect(env.GOOGLE_SERVICE_ACCOUNT_EMAIL).toBe(
+      "cuenta@proyecto-ficticio.iam.gserviceaccount.com",
+    );
+  });
+});

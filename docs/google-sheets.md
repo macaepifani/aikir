@@ -56,9 +56,19 @@ La clave privada va como secreto de Cloudflare, nunca en el repositorio:
 npx wrangler secret put GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY
 ```
 
-Pendiente de implementar en la configuración del Worker: declarar estos valores como bindings en
-`cloudflare.config.ts` (`bindings.text(...)` y `bindings.secret()`) una vez que existan las credenciales.
-Hasta entonces la tienda muestra «Catálogo en preparación» y **no** inventa productos.
+Estos valores ya están declarados en `cloudflare.config.ts`: el ID como variable (`bindings.text`) y el correo y la clave como secretos (`bindings.secret()`). Si faltan, la tienda muestra «Catálogo en preparación» y **no** inventa productos.
+
+Al cargar un secreto desde PowerShell con una tubería, se le agrega un salto de línea; la configuración (`src/config/env.ts`) lo recorta, pero conviene cargarlo desde el panel de Cloudflare o con un archivo para evitarlo.
+
+## Probar la conexión real
+
+Hay una prueba que lee la planilla real (solo lectura) y se omite si no se definen las variables:
+
+```powershell
+$env:AIKIR_SA_JSON="C:utaalarchivo.json"
+$env:AIKIR_SHEET_ID="ID_DE_LA_PLANILLA"
+npx vitest run tests/integration --disable-console-intercept
+```
 
 ## 4. Límites y comportamiento
 

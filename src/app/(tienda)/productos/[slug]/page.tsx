@@ -14,6 +14,11 @@ import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 
 export const revalidate = 300;
 
+/** Sin páginas pre-generadas: se generan a pedido y quedan en caché (ISR) para no gastar CPU en cada visita. */
+export function generateStaticParams() {
+  return [];
+}
+
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {

@@ -36,3 +36,21 @@ si son arranques en frío o regeneración ISR.
 
 **Conclusión provisoria:** el plan gratuito parece viable para páginas simples; el home es el
 punto a vigilar. Se vuelve a medir en la Etapa 2 con datos reales. No se propone ningún plan pago.
+
+## Tercera medición (2/12/2026): Etapa 2, con la planilla real de pruebas
+
+Catálogo leído de Google Sheets (3 categorías, 5 productos, 10 variantes) con snapshot en KV.
+
+| Ruta | n | p50 | p90 | máximo | > 10 ms |
+| --- | --- | --- | --- | --- | --- |
+| `/` | 20 | 2 ms | 4 ms | 26 ms | 1 |
+| `/productos` | 20 | 2 ms | 3 ms | 3 ms | 0 |
+| `/productos/[slug]` **sin** `generateStaticParams` | 20 | 10 ms | 14 ms | 57 ms | 7 |
+| `/productos/[slug]` **con** `generateStaticParams() { return [] }` | 50 | 2-3 ms | 4-6 ms | 79 ms | 3 |
+
+**Hallazgo:** una ruta dinámica sin `generateStaticParams` se renderiza en cada visita. Declararlo
+(aunque devuelva una lista vacía) la sirve desde la caché ISR y baja la CPU mediana de 10 a 2-3 ms.
+Los picos aislados parecen corresponder a la primera generación o a la regeneración de la página.
+El filtrado del catálogo ocurre en el navegador y no consume CPU del Worker.
+
+Pendiente: medir con más productos (150) y vigilar los picos de regeneración.

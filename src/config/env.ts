@@ -4,8 +4,11 @@ import { z } from "zod";
  * Configuración validada. Las variables se vuelven obligatorias en la etapa que las usa
  * (ver docs/configuracion.md). Ninguna lleva el prefijo NEXT_PUBLIC_.
  */
-const vacioComoUndefined = (v: unknown) =>
-  typeof v === "string" && v.trim() === "" ? undefined : v;
+/** Recorta espacios y saltos de línea (los secretos pegados suelen traerlos) y trata "" como ausente. */
+const vacioComoUndefined = (v: unknown) => {
+  const t = typeof v === "string" ? v.trim() : v;
+  return t === "" ? undefined : t;
+};
 const opcional = <T extends z.ZodType>(s: T) => z.preprocess(vacioComoUndefined, s.optional());
 
 const envSchema = z.object({
