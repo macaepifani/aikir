@@ -18,13 +18,12 @@ El botón **Actualizar catálogo** vuelve a leer la planilla (sirve si editaste 
 ## Crear un producto
 
 1. **Categorías:** si no existe la categoría, creala primero (Categorías → Nueva categoría).
-2. **Productos → Nuevo.** Arriba aparece **Ideas de nombres**: escribí la **temática** (el nombre del estampado, por ejemplo «Eclora») y te ofrece un nombre por cada prenda: «Top Eclora», «Biker Eclora», «Short Eclora», «Calza Eclora», «Remera Eclora»…
-   Tocá el que quieras y se completa el nombre (después lo podés editar). Los que ya creaste figuran como «ya existe», y las temáticas que ya usaste aparecen como botones para elegirlas de nuevo.
-   Para sumar otra prenda del mismo estampado, abrí un producto ya creado y tocá **«+ Nueva pieza de “Eclora”»**.
-   Después completá descripción, categoría y precio.
-   - **Precio de oferta:** opcional; tiene que ser menor que el precio.
-   - **Publicado:** hasta que lo actives, el producto no se ve en la tienda.
-   - **Destacado / Novedad:** lo muestran en esas secciones del inicio.
+2. **Productos → Nuevo.** Arriba aparece **Ideas de nombres**, un generador de nombres:
+   - **Elegí una temática.** El panel te propone nombres inventados para el estampado (por ejemplo «Eclara», «Zanora», «Dilora»). Si no te gusta ninguno, tocá **Más ideas**. También podés elegir una temática que ya usaste o escribir la tuya.
+   - **Elegí la prenda.** Con la temática elegida te arma un nombre por prenda: «Top Eclara», «Biker Eclara», «Short Eclara», «Calza Eclara»… Tocá el que quieras y se completa el nombre (lo podés editar). Los que ya creaste figuran como «ya existe».
+   - Para sumar otra prenda del mismo estampado, abrí un producto ya creado y tocá **«+ Nueva pieza de “…”»**.
+   - Los nombres son inventados: antes de usarlos como marca, buscalos en internet por las dudas.
+   - Después completá descripción, categoría y precio.
 3. **Talles y colores:** tocá «Agregar talle / color» por cada combinación (por ejemplo «M» + «Negro»). Elegí el **tono** del color y el **stock**.
    No se puede repetir la misma combinación de talle y color.
 4. **Crear producto.** Después de crearlo se abre la ficha, donde podés cargar las fotos.
