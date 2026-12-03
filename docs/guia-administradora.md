@@ -1,74 +1,77 @@
-﻿# GuÃ­a del panel de administraciÃ³n
+# Guía del panel de administración
 
-Para quien carga productos y stock. EstÃ¡ pensada para usarse desde el celular.
+Para quien carga productos y stock. Está pensada para usarse desde el celular.
 
 ## Entrar
 
-1. AbrÃ­ **`/admin`** de la tienda (por ejemplo `https://aikir.com.ar/admin`).
-2. EscribÃ­ tu correo autorizado. Te llega un **cÃ³digo por mail** (revisÃ¡ spam). Ingresalo.
-3. La sesiÃ³n dura 24 horas. Si te muestra Â«Acceso no autorizadoÂ», tu correo no estÃ¡ en la lista de administradores.
+1. Abrí **`/admin`** de la tienda (por ejemplo `https://aikir.com.ar/admin`).
+2. Escribí tu correo autorizado. Te llega un **código por mail** (revisá spam). Ingresalo.
+3. La sesión dura 24 horas. Si te muestra «Acceso no autorizado», tu correo no está en la lista de administradores.
 
-Abajo en el celular tenÃ©s cuatro botones: **Inicio Â· Productos Â· Stock Â· CategorÃ­as**.
+Abajo en el celular tenés cuatro botones: **Inicio · Productos · Stock · Categorías**.
 
 ## Inicio
 
-Muestra cuÃ¡ntos productos hay publicados, cuÃ¡ntos estÃ¡n **sin stock** y cuÃ¡ntos son destacados, mÃ¡s los Ãºltimos modificados.
-El botÃ³n **Actualizar catÃ¡logo** vuelve a leer la planilla (sirve si editaste algo a mano en Google Sheets).
+Muestra cuántos productos hay publicados, cuántos están **sin stock** y cuántos son destacados, más los últimos modificados.
+El botón **Actualizar catálogo** vuelve a leer la planilla (sirve si editaste algo a mano en Google Sheets).
 
 ## Crear un producto
 
-1. **CategorÃ­as:** si no existe la categorÃ­a, creala primero (CategorÃ­as â†’ Nueva categorÃ­a).
-2. **Productos â†’ Nuevo.** CompletÃ¡ nombre, descripciÃ³n, categorÃ­a y precio.
+1. **Categorías:** si no existe la categoría, creala primero (Categorías → Nueva categoría).
+2. **Productos → Nuevo.** Arriba aparece **Ideas de nombres**: escribí la **temática** (el nombre del estampado, por ejemplo «Eclora») y te ofrece un nombre por cada prenda: «Top Eclora», «Biker Eclora», «Short Eclora», «Calza Eclora», «Remera Eclora»…
+   Tocá el que quieras y se completa el nombre (después lo podés editar). Los que ya creaste figuran como «ya existe», y las temáticas que ya usaste aparecen como botones para elegirlas de nuevo.
+   Para sumar otra prenda del mismo estampado, abrí un producto ya creado y tocá **«+ Nueva pieza de “Eclora”»**.
+   Después completá descripción, categoría y precio.
    - **Precio de oferta:** opcional; tiene que ser menor que el precio.
    - **Publicado:** hasta que lo actives, el producto no se ve en la tienda.
    - **Destacado / Novedad:** lo muestran en esas secciones del inicio.
-3. **Talles y colores:** tocÃ¡ Â«Agregar talle / colorÂ» por cada combinaciÃ³n (por ejemplo Â«MÂ» + Â«NegroÂ»). ElegÃ­ el **tono** del color y el **stock**.
-   No se puede repetir la misma combinaciÃ³n de talle y color.
-4. **Crear producto.** DespuÃ©s de crearlo se abre la ficha, donde podÃ©s cargar las fotos.
+3. **Talles y colores:** tocá «Agregar talle / color» por cada combinación (por ejemplo «M» + «Negro»). Elegí el **tono** del color y el **stock**.
+   No se puede repetir la misma combinación de talle y color.
+4. **Crear producto.** Después de crearlo se abre la ficha, donde podés cargar las fotos.
 
-> El producto aparece en la tienda solo si estÃ¡ **publicado** y tiene **al menos una variante con stock**.
+> El producto aparece en la tienda solo si está **publicado** y tiene **al menos una variante con stock**.
 
 ## Fotos
 
-En la ficha del producto, secciÃ³n **Fotos**:
+En la ficha del producto, sección **Fotos**:
 
-1. **Elegir fotos del celular** (podÃ©s elegir varias). Formatos: JPEG, PNG, WebP o HEIC, hasta 15 MB cada una.
-2. Cada foto se sube y se prepara. PodÃ©s **comparar** la original con la optimizada.
-3. **Quitar fondo** (opcional): genera una versiÃ³n con fondo blanco. MirÃ¡ la comparaciÃ³n; si el recorte no queda bien, aprobÃ¡ la optimizada.
-4. **Aprobar** la que te guste (reciÃ©n ahÃ­ aparece en la tienda) o **Descartar**.
-5. Con las flechas **â†‘ â†“** cambiÃ¡s el orden y con **Hacer principal** elegÃ­s la foto que se ve en el catÃ¡logo.
+1. **Elegir fotos del celular** (podés elegir varias). Formatos: JPEG, PNG, WebP o HEIC, hasta 15 MB cada una.
+2. Cada foto se sube y se prepara. Podés **comparar** la original con la optimizada.
+3. **Quitar fondo** (opcional): genera una versión con fondo blanco. Mirá la comparación; si el recorte no queda bien, aprobá la optimizada.
+4. **Aprobar** la que te guste (recién ahí aparece en la tienda) o **Descartar**.
+5. Con las flechas **↑ ↓** cambiás el orden y con **Hacer principal** elegís la foto que se ve en el catálogo.
 6. **Quitar** saca la foto de la tienda; el archivo original queda guardado por seguridad.
 
-Las fotos de la tienda se guardan sin la ubicaciÃ³n ni los datos de la cÃ¡mara.
+Las fotos de la tienda se guardan sin la ubicación ni los datos de la cámara.
 
 ## Stock
 
-**Stock** muestra todos los productos con sus variantes. Con **âˆ’** y **+** (o escribiendo el nÃºmero) cambiÃ¡s las cantidades.
-El botÃ³n de abajo dice Â«Guardar N cambiosÂ»: tocalo una sola vez cuando termines. El stock nunca se descuenta solo:
-lo actualizÃ¡s vos cuando confirmÃ¡s un pedido.
+**Stock** muestra todos los productos con sus variantes. Con **−** y **+** (o escribiendo el número) cambiás las cantidades.
+El botón de abajo dice «Guardar N cambios»: tocalo una sola vez cuando termines. El stock nunca se descuenta solo:
+lo actualizás vos cuando confirmás un pedido.
 
 ## Publicar, ocultar y eliminar
 
 En la ficha del producto: **Despublicar** lo oculta sin borrar nada; **Publicar** lo vuelve a mostrar. **Eliminar** lo saca de
-la tienda y del listado (con confirmaciÃ³n) pero **no borra datos ni fotos**: se puede **Restaurar** desde el filtro Â«EliminadosÂ».
+la tienda y del listado (con confirmación) pero **no borra datos ni fotos**: se puede **Restaurar** desde el filtro «Eliminados».
 
 ## Si dos personas editan a la vez
 
-Si alguien mÃ¡s cambiÃ³ el mismo dato, el panel avisa Â«Otra persona modificÃ³ este datoÂ» y ofrece **Recargar**. VolvÃ© a hacer tu cambio sobre lo nuevo.
+Si alguien más cambió el mismo dato, el panel avisa «Otra persona modificó este dato» y ofrece **Recargar**. Volvé a hacer tu cambio sobre lo nuevo.
 
 ## Si algo no funciona
 
-| QuÃ© pasa | QuÃ© hacer |
+| Qué pasa | Qué hacer |
 | --- | --- |
-| Â«No se pudo guardar, reintentÃ¡Â» | Problema momentÃ¡neo con Google Sheets. EsperÃ¡ un momento y reintentÃ¡ |
-| Una foto Â«no se pudo procesarÂ» | ProbÃ¡ con otra, o subila en JPEG si era HEIC |
-| Â«Quitar fondoÂ» aparece apagado con Â«Requiere configuraciÃ³nÂ» | La funciÃ³n estÃ¡ desactivada; avisale a quien administra el sitio |
-| CambiÃ© la planilla y no se ve en la tienda | EsperÃ¡ unos minutos o tocÃ¡ Â«Actualizar catÃ¡logoÂ» en Inicio |
-| Â«Demasiadas solicitudesÂ» | EsperÃ¡ un minuto |
-| Un pedido llegÃ³ por WhatsApp | Es manual: respondÃ© al cliente, confirmÃ¡ y **despuÃ©s** actualizÃ¡ el stock |
+| «No se pudo guardar, reintentá» | Problema momentáneo con Google Sheets. Esperá un momento y reintentá |
+| Una foto «no se pudo procesar» | Probá con otra, o subila en JPEG si era HEIC |
+| «Quitar fondo» aparece apagado con «Requiere configuración» | La función está desactivada; avisale a quien administra el sitio |
+| Cambié la planilla y no se ve en la tienda | Esperá unos minutos o tocá «Actualizar catálogo» en Inicio |
+| «Demasiadas solicitudes» | Esperá un minuto |
+| Un pedido llegó por WhatsApp | Es manual: respondé al cliente, confirmá y **después** actualizá el stock |
 
 ## Reglas que conviene recordar
 
-- Los precios son **nÃºmeros enteros en pesos**.
+- Los precios son **números enteros en pesos**.
 - Los nombres no pueden empezar con `=`, `+`, `-` ni `@`.
-- Los pedidos no se confirman solos: el cliente los envÃ­a por WhatsApp y vos los confirmÃ¡s.
+- Los pedidos no se confirman solos: el cliente los envía por WhatsApp y vos los confirmás.
