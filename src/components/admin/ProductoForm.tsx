@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import { llamarAdmin } from "@/features/admin/api";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { IdeasDeNombres } from "./IdeasDeNombres";
 
 export interface VarianteForm {
   id?: string;
@@ -33,6 +34,10 @@ interface Props {
   /** Presente al editar */
   edicion?: { id: string; expectedUpdatedAt: string };
   inicial?: ProductoFormDatos;
+  /** Solo al crear: nombres de los productos existentes, para sugerir nombres por temática */
+  nombresExistentes?: string[];
+  /** Solo al crear: temática con la que se abre la ayuda de nombres */
+  tematicaInicial?: string;
 }
 
 const VACIO: ProductoFormDatos = {
@@ -71,7 +76,13 @@ function Interruptor({
   );
 }
 
-export function ProductoForm({ categorias, edicion, inicial = VACIO }: Props) {
+export function ProductoForm({
+  categorias,
+  edicion,
+  inicial = VACIO,
+  nombresExistentes,
+  tematicaInicial,
+}: Props) {
   const router = useRouter();
   const [d, setD] = useState<ProductoFormDatos>(inicial);
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -149,6 +160,15 @@ export function ProductoForm({ categorias, edicion, inicial = VACIO }: Props) {
 
   return (
     <form onSubmit={guardar} noValidate className="flex flex-col gap-6">
+      {!edicion && nombresExistentes ? (
+        <IdeasDeNombres
+          nombresExistentes={nombresExistentes}
+          tematicaInicial={tematicaInicial}
+          nombreActual={d.nombre}
+          onElegir={(nombre) => poner("nombre", nombre)}
+        />
+      ) : null}
+
       <Input
         etiqueta="Nombre"
         name="nombre"

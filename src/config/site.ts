@@ -11,3 +11,20 @@ export const SITE = {
   /** Redes sociales: pendientes. Se muestran solo las que tengan URL. */
   redes: [] as { nombre: string; url: string }[],
 };
+
+/**
+ * Tipos de prenda que se ofrecen como idea al nombrar un producto nuevo («Top Eclora», «Biker Eclora»…).
+ * Se pueden cambiar o ampliar acá; los de varias palabras («Calza larga») también sirven.
+ */
+export const TIPOS_DE_PRENDA = [
+  "Top",
+  "Biker",
+  "Short",
+  "Calza",
+  "Remera",
+  "Musculosa",
+  "Campera",
+  "Buzo",
+  "Conjunto",
+  "Enterito",
+] as const;

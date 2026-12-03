@@ -6,7 +6,10 @@ import { ProductoForm } from "@/components/admin/ProductoForm";
 export const metadata: Metadata = { title: "Nuevo producto" };
 export const dynamic = "force-dynamic";
 
-export default async function NuevoProducto() {
+type Props = { searchParams: Promise<{ tematica?: string }> };
+
+export default async function NuevoProducto({ searchParams }: Props) {
+  const { tematica } = await searchParams;
   const panel = await leerPanelAdmin().catch(() => null);
   const categorias = panel?.categorias.filter((c) => c.activo) ?? [];
   return (
@@ -21,7 +24,13 @@ export default async function NuevoProducto() {
           .
         </p>
       ) : (
-        <ProductoForm categorias={categorias.map((c) => ({ id: c.id, nombre: c.nombre }))} />
+        <ProductoForm
+          categorias={categorias.map((c) => ({ id: c.id, nombre: c.nombre }))}
+          nombresExistentes={
+            panel?.productos.filter((p) => !p.eliminado).map((p) => p.nombre) ?? []
+          }
+          tematicaInicial={tematica?.slice(0, 60)}
+        />
       )}
     </div>
   );

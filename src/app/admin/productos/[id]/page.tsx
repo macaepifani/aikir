@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEnv } from "@/config/env";
+import { TIPOS_DE_PRENDA } from "@/config/site";
+import { separarNombre } from "@/domain/nombres";
 import { leerPanelAdmin } from "@/services/admin";
 import { quitarFondoConfigurado } from "@/services/imagenes";
 import { FotosProducto } from "@/components/admin/FotosProducto";
@@ -22,6 +24,7 @@ export default async function EditarProducto({ params }: Props) {
   if (!producto) notFound();
   const variantes = panel.variantes.filter((v) => v.productoId === id);
   const { PUBLIC_IMAGES_BASE_URL } = getEnv();
+  const partesNombre = separarNombre(producto.nombre, TIPOS_DE_PRENDA);
   const fotos = panel.imagenes
     .filter((i) => i.productoId === id)
     .sort((a, b) => a.orden - b.orden)
@@ -33,6 +36,14 @@ export default async function EditarProducto({ params }: Props) {
         ← Productos
       </Link>
       <h1 className="text-4xl md:text-6xl">{producto.nombre}</h1>
+      {partesNombre && !producto.eliminado ? (
+        <Link
+          href={`/admin/productos/nuevo?tematica=${encodeURIComponent(partesNombre.tematica)}`}
+          className="etiqueta -mt-2 inline-flex min-h-11 items-center self-start text-marron underline"
+        >
+          + Nueva pieza de «{partesNombre.tematica}»
+        </Link>
+      ) : null}
       <EstadoProducto
         id={producto.id}
         expectedUpdatedAt={producto.fechaActualizacion}
