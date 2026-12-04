@@ -36,7 +36,7 @@ En la ficha del producto, sección **Fotos**:
 
 1. **Elegir fotos del celular** (podés elegir varias). Formatos: JPEG, PNG, WebP o HEIC, hasta 15 MB cada una.
 2. Cada foto se sube y se prepara. Podés **comparar** la original con la optimizada.
-3. **Quitar fondo** (opcional): genera una versión con fondo blanco. Mirá la comparación; si el recorte no queda bien, aprobá la optimizada.
+3. **Quitar fondo** (opcional): genera una versión con fondo blanco cálido (#F7F6F2). Mirá la comparación; si el recorte no queda bien, aprobá la optimizada.
 4. **Aprobar** la que te guste (recién ahí aparece en la tienda) o **Descartar**.
 5. Con las flechas **↑ ↓** cambiás el orden y con **Hacer principal** elegís la foto que se ve en el catálogo.
 6. **Quitar** saca la foto de la tienda; el archivo original queda guardado por seguridad.

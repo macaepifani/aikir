@@ -15,6 +15,9 @@ export const TIPOS_MIME_PERMITIDOS = [
 export const ANCHOS = [400, 800, 1200] as const;
 export type Ancho = (typeof ANCHOS)[number];
 
+/** Color con el que se rellena el fondo al quitarlo (blanco cálido de AIKIR, no blanco puro). */
+export const COLOR_FONDO_SIN_FONDO = "#F7F6F2";
+
 export type FormatoImagen = "jpeg" | "png" | "webp" | "heic";
 export type TipoImagen = "optimizada" | "sin_fondo";
 
@@ -107,7 +110,7 @@ export type VersionesProcesadas = Record<Ancho, ArrayBuffer>;
 export interface ImageProcessingService {
   /** Solo cambia tamaño, compresión y formato: sin filtros ni retoques. Elimina EXIF/GPS. */
   optimizeImage(original: ArrayBuffer): Promise<VersionesProcesadas>;
-  /** Quita el fondo y lo reemplaza por blanco. Opcional y siempre con comparación antes/después. */
+  /** Quita el fondo y lo reemplaza por el color de fondo de AIKIR (#F7F6F2). Opcional y siempre con comparación antes/después. */
   removeBackground(original: ArrayBuffer): Promise<VersionesProcesadas>;
   isBackgroundRemovalEnabled(): boolean;
 }

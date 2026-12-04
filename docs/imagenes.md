@@ -5,7 +5,7 @@
 1. **Elegir** una o varias fotos en la ficha del producto (`/admin/productos/<id>`). Solo JPEG, PNG, WebP o HEIC, hasta 15 MB cada una.
 2. **Subida y vista previa:** el servidor verifica la **firma real** del archivo (no la extensión), guarda el original **intacto** en el bucket privado y genera tres versiones WebP (400, 800 y 1200 px). Todavía no se publica nada ni se escribe en la planilla.
 3. **Comparar:** se puede alternar entre Original, Optimizada y (si se pidió) Sin fondo.
-4. **Quitar fondo (opcional):** genera la versión sin fondo (blanco) para compararla. Nunca se aplica sola.
+4. **Quitar fondo (opcional):** genera la versión sin fondo (color **#F7F6F2**, un blanco cálido) para compararla. Nunca se aplica sola.
 5. **Aprobar:** publica las tres versiones de la elegida y recién ahí se agrega la fila en la pestaña `Imagenes`. **Descartar** borra lo subido.
 6. **Ordenar** (botones ↑ ↓) y **Hacer principal**: siempre hay exactamente una foto principal.
 7. **Quitar** una foto: borra las versiones públicas y vacía su fila; el **original se conserva** en el bucket privado.
@@ -36,7 +36,7 @@ una foto de prueba con GPS: las versiones públicas salen sin ellos. El **origin
 ## Procesamiento
 
 - **Optimización:** solo tamaño, compresión (WebP calidad 85) y formato. Sin filtros de color, nitidez ni retoques; la rotación EXIF se aplica a los píxeles.
-- **Quitar fondo:** `segment=foreground` de Cloudflare Images, fondo blanco. Sin proveedores pagos (decisión D3). Se activa con `BG_REMOVAL_PROVIDER=cloudflare`; con `none` el botón queda deshabilitado con «Requiere configuración». Si el recorte no es bueno en una prenda, se aprueba la optimizada o se sube la foto con el fondo ya quitado.
+- **Quitar fondo:** `segment=foreground` de Cloudflare Images, con fondo **#F7F6F2** (blanco cálido; se cambia en `COLOR_FONDO_SIN_FONDO`, `src/domain/imagenes.ts`). Sin proveedores pagos (decisión D3). Se activa con `BG_REMOVAL_PROVIDER=cloudflare`; con `none` el botón queda deshabilitado con «Requiere configuración». Si el recorte no es bueno en una prenda, se aprueba la optimizada o se sube la foto con el fondo ya quitado.
 - **HEIC:** se acepta y se guarda. Si Cloudflare Images no lo puede procesar, el panel pide subirla en JPEG. En iPhone, el navegador suele convertir a JPEG al elegirla.
 
 ## Límites y costos

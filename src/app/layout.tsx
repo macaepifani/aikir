@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const DESCRIPCION = "Indumentaria y productos deportivos.";
-const TITULO = "AIKIR — Indumentaria y productos deportivos";
+const DESCRIPCION = "Indumentaria y accesorios deportivos.";
+const TITULO = "AIKIR — Indumentaria y accesorios deportivos";
 
 /**
  * Metadatos ESTÁTICOS a propósito: los dinámicos (`generateMetadata`) se envían dentro del <body> y,

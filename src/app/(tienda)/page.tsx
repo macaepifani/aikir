@@ -61,7 +61,7 @@ export default async function Home() {
         <div className="contenedor flex flex-col gap-8 pb-14 md:pb-20">
           <Logo tono="blanco" className="h-auto w-64 animate-aparecer md:w-[28rem]" />
           <p className="max-w-md text-lg text-crema/85 md:text-xl">
-            Indumentaria y productos deportivos.
+            Indumentaria y accesorios deportivos.
           </p>
           <div className="flex flex-wrap gap-3">
             <ButtonLink href="/productos" variante="claro">
@@ -78,7 +78,7 @@ export default async function Home() {
         </div>
       </section>
 
-      <Marquee frases={["Indumentaria deportiva", "Productos deportivos", "AIKIR"]} />
+      <Marquee frases={["Indumentaria deportiva", "Accesorios deportivos", "AIKIR"]} />
 
       {/* CATEGORÍAS */}
       <section id="categorias" className="contenedor scroll-mt-24 py-20 md:py-28">

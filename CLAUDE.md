@@ -1,6 +1,6 @@
 # AIKIR — Guía de trabajo para Claude
 
-Ecommerce de indumentaria y productos deportivos. Tiene dos partes: la tienda pública y el panel de administración, pensado para usarse desde el celular. No hay pagos online: el pedido se envía por WhatsApp (`wa.me`) y la confirmación es manual.
+Ecommerce de indumentaria y accesorios deportivos. Tiene dos partes: la tienda pública y el panel de administración, pensado para usarse desde el celular. No hay pagos online: el pedido se envía por WhatsApp (`wa.me`) y la confirmación es manual.
 
 Documentos de referencia, que hay que leer antes de cada etapa:
 - `docs/brief.md`: el requerimiento original completo.
@@ -45,7 +45,7 @@ Si un punto de este archivo contradice a `docs/etapa-0.md`, vale este archivo, p
 |---|---|---|
 | D1 | Framework | **vinext** (Next.js sobre Vite) en Cloudflare Workers. Usar solo APIs estándar de Next.js (App Router, Route Handlers, Server Components, `next/image`) para poder volver a OpenNext sin reescribir. No usar `"use cache"` ni middleware con runtime Node.js. |
 | D2 | Plan | **Workers Free.** Las páginas de la tienda se sirven desde caché (ISR con el manejador de KV de vinext) y se regeneran a demanda con `revalidatePath` cuando se guarda un cambio en el panel. En la Etapa 1, medir la CPU real por ruta en un despliegue de prueba. Si supera el límite de 10 ms, avisarme antes de proponer cualquier pago. |
-| D3 | Quitar fondos | **Cloudflare Images `segment=foreground`** con fondo blanco. Es opcional, se aplica por foto y siempre con comparación antes/después. Si la calidad no alcanza, la administradora sube la foto con el fondo ya quitado. Sin proveedores pagos. Si `BG_REMOVAL_PROVIDER=none`, el botón aparece deshabilitado con el texto «Requiere configuración». |
+| D3 | Quitar fondos | **Cloudflare Images `segment=foreground`** con fondo `#F7F6F2` (blanco cálido, definido en `COLOR_FONDO_SIN_FONDO`). Es opcional, se aplica por foto y siempre con comparación antes/después. Si la calidad no alcanza, la administradora sube la foto con el fondo ya quitado. Sin proveedores pagos. Si `BG_REMOVAL_PROVIDER=none`, el botón aparece deshabilitado con el texto «Requiere configuración». |
 | D4 | Modelo de Sheets | Aprobados: columna `eliminado` en Productos; `fecha_actualizacion` en Variantes; las columnas `url_*` de Imagenes guardan la ruta dentro de R2, no la URL completa; `tipo` en Imagenes vale `optimizada` o `sin_fondo`. |
 | D5 | Fotos de home | Las fotos de portada y la galería editorial son archivos reales dentro del repo (`public/`) en la v1. No se editan desde el panel. |
 | D6 | Stock visible | Solo se muestra lo disponible. Los talles y colores sin stock no aparecen, y un producto sin stock sale del catálogo y de los listados. Su URL sigue funcionando y muestra «Agotado por ahora» con productos relacionados. Nunca se muestran cantidades. Si alguien intenta superar el stock: «No hay más unidades de este talle». |

@@ -1,5 +1,6 @@
 import {
   ANCHOS,
+  COLOR_FONDO_SIN_FONDO,
   type Ancho,
   type ImageProcessingService,
   quitarMetadatosWebp,
@@ -24,7 +25,7 @@ const CALIDAD_WEBP = 85;
  * Procesamiento con el binding de Cloudflare Images.
  * - optimizeImage: solo tamaño, compresión y formato (WebP). Sin filtros de color ni retoques.
  *   Al recodificar se descartan los metadatos EXIF (incluida la ubicación GPS).
- * - removeBackground: `segment=foreground` y fondo blanco. Es opcional y siempre se compara con la original.
+ * - removeBackground: `segment=foreground` y fondo #F7F6F2 (blanco cálido). Es opcional y siempre se compara con la original.
  */
 export class CloudflareImageProcessing implements ImageProcessingService {
   constructor(
@@ -62,7 +63,7 @@ export class CloudflareImageProcessing implements ImageProcessingService {
       const r = await t.output({
         format: "image/webp",
         quality: CALIDAD_WEBP,
-        ...(sinFondo ? { background: "#ffffff" } : {}),
+        ...(sinFondo ? { background: COLOR_FONDO_SIN_FONDO } : {}),
       });
       // Cloudflare Images conserva los metadatos de la foto original: se eliminan acá (GPS, cámara, fecha).
       return quitarMetadatosWebp(await new Response(r.image()).arrayBuffer());

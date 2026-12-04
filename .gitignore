@@ -11,3 +11,6 @@ next-env.d.ts
 # Resultados de las pruebas e2e
 test-results/
 playwright-report/
+
+# Caché de TypeScript
+*.tsbuildinfo
