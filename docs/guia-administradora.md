@@ -17,16 +17,16 @@ El botón **Actualizar catálogo** vuelve a leer la planilla (sirve si editaste 
 
 ## Crear un producto
 
-1. **Categorías:** si no existe la categoría, creala primero (Categorías → Nueva categoría).
+1. **Categorías:** si no existe la categoría, creala primero. En Categorías → **Nueva categoría principal** (Mujer, Hombre, Unisex…) y, en cada una, **+ Subcategoría** (Top, Remeras, Short…). Un mismo nombre («Remeras») puede repetirse en principales distintas. En el producto elegís la subcategoría (se muestra «Mujer › Top»).
 2. **Productos → Nuevo.** Arriba aparece **Ideas de nombres**, un generador de nombres:
    - **Elegí una temática.** El panel te propone nombres inventados para el estampado (por ejemplo «Eclara», «Zanora», «Dilora»). Si no te gusta ninguno, tocá **Más ideas**. También podés elegir una temática que ya usaste o escribir la tuya.
    - **Elegí la prenda.** Con la temática elegida te arma un nombre por prenda: «Top Eclara», «Biker Eclara», «Short Eclara», «Calza Eclara»… Tocá el que quieras y se completa el nombre (lo podés editar). Los que ya creaste figuran como «ya existe».
    - Para sumar otra prenda del mismo estampado, abrí un producto ya creado y tocá **«+ Nueva pieza de “…”»**.
    - Los nombres son inventados: antes de usarlos como marca, buscalos en internet por las dudas.
    - Después completá descripción, categoría y precio.
-3. **Talles y colores:** tocá «Agregar talle / color» por cada combinación (por ejemplo «M» + «Negro»). Elegí el **tono** del color y el **stock**.
-   No se puede repetir la misma combinación de talle y color.
-4. **Crear producto.** Después de crearlo se abre la ficha, donde podés cargar las fotos.
+3. **Talles y colores:** tocá «Agregar variante» por cada combinación (por ejemplo «M» + «Negro»). **Talle, color y tono son opcionales**: una mochila va sin talle ni color (solo el stock); un estampado con varios colores puede llevar un nombre de color y quedar «Sin tono».
+   No se puede repetir la misma combinación.
+4. **Crear producto.** Después de crearlo se abre la ficha, donde podés cargar las fotos. Desde ahí, **Crear otro producto** abre el formulario con la misma categoría ya elegida (también hay un **+ Nuevo producto** fijo arriba).
 
 > El producto aparece en la tienda solo si está **publicado** y tiene **al menos una variante con stock**.
 

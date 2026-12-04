@@ -14,7 +14,9 @@ Una planilla con **4 pestañas**, con estos nombres exactos y los encabezados ex
 | `Productos` | `id`, `nombre`, `slug`, `descripcion`, `categoria_id`, `precio`, `precio_oferta`, `destacado`, `nuevo`, `activo`, `eliminado`, `fecha_creacion`, `fecha_actualizacion` |
 | `Variantes` | `id`, `producto_id`, `talle`, `color`, `codigo_color`, `stock`, `activo`, `fecha_actualizacion` |
 | `Imagenes` | `id`, `producto_id`, `url_original`, `url_procesada`, `url_publica`, `orden`, `es_principal`, `tipo`, `fecha_carga` |
-| `Categorias` | `id`, `nombre`, `slug`, `descripcion`, `imagen`, `orden`, `activo` |
+| `Categorias` | `id`, `nombre`, `slug`, `descripcion`, `imagen`, `orden`, `activo`, `categoria_padre_id` |
+
+La columna `categoria_padre_id` (H de `Categorias`) es **opcional**: si la planilla no la tiene, se lee igual y todas las categorías son principales. Si la cuenta de servicio es **Editor**, el panel la agrega solo la primera vez que se guarda una categoría. Si no, escribí ese encabezado a mano en `Categorias!H1`.
 
 Reglas de los datos (las filas que no las cumplen se omiten y quedan registradas en los logs):
 
@@ -22,8 +24,9 @@ Reglas de los datos (las filas que no las cumplen se omiten y quedan registradas
 - **slug**: minúsculas, números y guiones (`remera-oversize`). Único por producto y por categoría.
 - **precio** y **precio_oferta**: números enteros en pesos, sin `$` ni puntos. `precio_oferta` puede quedar vacío; si tiene valor, debe ser menor que `precio`.
 - **destacado, nuevo, activo, eliminado**: `TRUE` o `FALSE`.
-- **codigo_color**: `#RRGGBB`.
-- **stock**: entero mayor o igual a 0. **talle + color** no se repiten dentro de un mismo producto.
+- **talle**, **color** y **codigo_color** son **opcionales** (pueden quedar vacíos: una mochila no tiene talle, un estampado puede no tener un tono único). `codigo_color`, si tiene valor, es `#RRGGBB`.
+- **stock**: entero mayor o igual a 0. **talle + color** (aunque estén vacíos) no se repiten dentro de un mismo producto.
+- **categoria_padre_id**: vacío para una categoría principal (Mujer, Hombre…); para una subcategoría (Top, Remeras…), el `id` de su principal. Solo hay dos niveles. El slug de una subcategoría lleva el de su principal (`mujer-remeras`), así «Remeras» puede existir en varias. Si la principal está oculta, sus subcategorías también.
 - **url_publica**: ruta de la foto dentro de R2 (ej. `prd_a1b2c3/img_x1.webp`), no la URL completa. En la Etapa 5 la completa el administrador.
 - **tipo** (imágenes): `optimizada` o `sin_fondo`.
 - Un producto sin variantes con stock **no aparece** en listados; su enlace sigue funcionando y muestra «Agotado por ahora». Nunca se muestran cantidades.
