@@ -44,3 +44,17 @@ una foto de prueba con GPS: las versiones públicas salen sin ellos. El **origin
 - Cloudflare Images (plan gratuito): hasta 5.000 transformaciones únicas por mes; cada foto usa 3 (4 si se le quita el fondo → hasta 6 con las dos versiones).
 - R2: 10 GB gratis. Con fotos de unos 4 MB, alcanza para varios cientos de productos.
 - Subida: el Worker recibe el archivo completo (hasta 15 MB) y lo procesa; en el plan gratuito de Workers (10 ms de CPU) conviene vigilar que no aparezcan errores 1102 al subir muchas fotos.
+
+## Fotos del inicio (portada y editorial)
+
+Son archivos reales dentro del repositorio (decisión D5), en `public/campana/`. No se editan desde el panel.
+
+| Archivo | Dónde se ve | Medida |
+| --- | --- | --- |
+| `portada-vertical.webp` | Portada en celular | 1200 × 1490 |
+| `portada-horizontal.webp` | Portada desde tablet (768 px) | 2000 × 1116 |
+| `editorial-1.webp`, `editorial-2.webp` | Sección «En movimiento» | 1000 × 1241 (4:5) |
+
+Para cambiarlas: reemplazar el archivo con el **mismo nombre** (WebP, similar proporción, idealmente menos de 200 KB) y volver a publicar.
+Las originales (de unos 3 MB) no se suben al repositorio: se redimensionaron a estos tamaños sin recortar ni retocar. Los textos
+alternativos (accesibilidad) están en `src/app/(tienda)/page.tsx`.

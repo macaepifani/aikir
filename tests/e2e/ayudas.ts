@@ -5,11 +5,17 @@ export function vigilarErrores(page: Page) {
   const errores: string[] = [];
   page.on("pageerror", (e) => errores.push(`pageerror: ${String(e).slice(0, 200)}`));
   page.on("console", (m) => {
-    if (m.type() === "error") errores.push(`console: ${m.text().slice(0, 200)}`);
+    if (m.type() !== "error") return;
+    const texto = m.text();
+    // Cloudflare agrega solo su script de estadísticas de visitas; la política de seguridad lo bloquea a propósito.
+    if (texto.includes("cloudflareinsights")) return;
+    errores.push(`console: ${texto.slice(0, 200)}`);
   });
   void page.addInitScript(() => {
     document.addEventListener("securitypolicyviolation", (e) =>
-      console.error(`CSP bloqueó: ${e.violatedDirective} ${e.blockedURI}`),
+      e.blockedURI.includes("cloudflareinsights")
+        ? undefined
+        : console.error(`CSP bloqueó: ${e.violatedDirective} ${e.blockedURI}`),
     );
   });
   return errores;
