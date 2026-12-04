@@ -16,7 +16,8 @@ import { ProductGrid } from "./ProductGrid";
 
 interface Props {
   items: ItemCatalogo[];
-  categorias: { slug: string; nombre: string }[];
+  /** Principales (padreSlug null) y subcategorías que tienen productos */
+  categorias: { slug: string; nombre: string; padreSlug: string | null }[];
   facetas: Facetas;
   imagenesBase?: string;
 }
@@ -81,10 +82,15 @@ export function CatalogoFiltrable({ items, categorias, facetas, imagenesBase }: 
   const opciones = useMemo(
     () =>
       filtros.categoria
-        ? calcularFacetas(items.filter((i) => i.categoriaSlug === filtros.categoria))
+        ? calcularFacetas(filtrarItems(items, { categoria: filtros.categoria }))
         : facetas,
     [items, filtros.categoria, facetas],
   );
+  // Categorías en dos niveles: al elegir «Mujer» se ofrecen sus subcategorías («Top», «Remeras»…)
+  const elegida = categorias.find((c) => c.slug === filtros.categoria);
+  const principalActiva = elegida ? (elegida.padreSlug ?? elegida.slug) : undefined;
+  const principales = categorias.filter((c) => c.padreSlug === null);
+  const subcategorias = categorias.filter((c) => c.padreSlug === principalActiva);
   const activos =
     [filtros.categoria, filtros.talle, filtros.color, filtros.busqueda].filter(Boolean).length +
     (filtros.precioMin !== undefined || filtros.precioMax !== undefined ? 1 : 0);
@@ -131,21 +137,43 @@ export function CatalogoFiltrable({ items, categorias, facetas, imagenesBase }: 
         hidden={!abierto}
         className="flex flex-col gap-6 rounded-2xl bg-hueso p-5"
       >
-        {categorias.length > 1 ? (
+        {principales.length > 1 || subcategorias.length > 0 ? (
           <fieldset className="flex flex-col gap-3">
             <legend className="etiqueta mb-3 text-marron">Categoría</legend>
             <div className="flex flex-wrap gap-2">
-              {categorias.map((c) => (
+              {principales.map((c) => (
                 <SizeChip
                   key={c.slug}
                   talle={c.nombre}
-                  seleccionado={filtros.categoria === c.slug}
+                  seleccionado={principalActiva === c.slug}
                   onClick={() =>
-                    cambiar({ categoria: filtros.categoria === c.slug ? undefined : c.slug })
+                    cambiar({ categoria: principalActiva === c.slug ? undefined : c.slug })
                   }
                 />
               ))}
             </div>
+            {subcategorias.length > 0 ? (
+              <div
+                className="flex flex-wrap gap-2 border-l-2 border-arena pl-3"
+                role="group"
+                aria-label="Subcategorías"
+              >
+                {subcategorias.map((c) => (
+                  <SizeChip
+                    key={c.slug}
+                    talle={c.nombre}
+                    seleccionado={filtros.categoria === c.slug}
+                    onClick={() =>
+                      // Tocar la subcategoría elegida vuelve a toda la categoría principal
+                      cambiar({
+                        categoria:
+                          filtros.categoria === c.slug ? (c.padreSlug ?? undefined) : c.slug,
+                      })
+                    }
+                  />
+                ))}
+              </div>
+            ) : null}
           </fieldset>
         ) : null}
 

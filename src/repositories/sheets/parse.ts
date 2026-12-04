@@ -1,5 +1,5 @@
 import type { CatalogSnapshot } from "@/domain/types";
-import { ENCABEZADOS, mappers, type Pestana } from "./schema";
+import { COLUMNAS_OPCIONALES, ENCABEZADOS, mappers, type Pestana } from "./schema";
 
 export type Celda = string | number | boolean | null;
 
@@ -36,11 +36,16 @@ export function parsearPestana<K extends Pestana>(
   if (!encabezados) throw new EsquemaInvalidoError(pestana, "la planilla no tiene encabezados");
 
   const reales = encabezados.map((h) => String(h ?? "").trim());
-  const coincide = esperados.length === reales.length && esperados.every((h, i) => h === reales[i]);
+  // Se aceptan planillas a las que todavía les falta alguna columna opcional del final
+  const minimo = esperados.length - (COLUMNAS_OPCIONALES[pestana] ?? 0);
+  const coincide =
+    reales.length >= minimo &&
+    reales.length <= esperados.length &&
+    reales.every((h, i) => h === esperados[i]);
   if (!coincide) {
     throw new EsquemaInvalidoError(
       pestana,
-      `los encabezados no coinciden. Esperados: ${esperados.join(", ")}. Encontrados: ${reales.join(", ")}`,
+      `los encabezados no coinciden. Esperados (el final puede faltar si es opcional): ${esperados.join(", ")}. Encontrados: ${reales.join(", ")}`,
     );
   }
 
@@ -93,9 +98,18 @@ export function construirSnapshot(
     ...imag.incidencias,
   ];
 
-  const idsCategoria = new Set(cat.items.map((c) => c.id));
+  // Categorías en dos niveles: una subcategoría solo puede colgar de una categoría principal existente
+  const principales = new Set(cat.items.filter((c) => c.padreId === null).map((c) => c.id));
   const slugsCategoria = new Set<string>();
   const categorias = cat.items.filter((c) => {
+    if (c.padreId !== null && !principales.has(c.padreId)) {
+      incidencias.push({
+        pestana: "Categorias",
+        fila: 0,
+        mensaje: `${c.id}: categoria_padre_id inválida (${c.padreId}); debe ser una categoría principal existente`,
+      });
+      return false;
+    }
     if (slugsCategoria.has(c.slug)) {
       incidencias.push({ pestana: "Categorias", fila: 0, mensaje: `slug duplicado: ${c.slug}` });
       return false;
@@ -103,6 +117,7 @@ export function construirSnapshot(
     slugsCategoria.add(c.slug);
     return true;
   });
+  const idsCategoria = new Set(categorias.map((c) => c.id));
 
   const slugsProducto = new Set<string>();
   const productos = prod.items.filter((p) => {

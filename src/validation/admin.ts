@@ -97,8 +97,18 @@ export const categoriaInputSchema = z.object({
   activo: z.boolean(),
 });
 
+/** Al crear, una categoría puede colgar de una principal (padreId); al editar el padre no se cambia. */
+export const crearCategoriaSchema = categoriaInputSchema.extend({
+  padreId: z
+    .string()
+    .regex(/^cat_[A-Za-z0-9]+$/)
+    .nullable()
+    .optional(),
+});
+
 export type CrearProductoInput = z.infer<typeof crearProductoSchema>;
 export type ActualizarProductoInput = z.infer<typeof actualizarProductoSchema>;
 export type VarianteInput = z.infer<typeof varianteInputSchema>;
 export type CambioStockInput = z.infer<typeof cambioStockSchema>;
 export type CategoriaInput = z.infer<typeof categoriaInputSchema>;
+export type CrearCategoriaInput = z.infer<typeof crearCategoriaSchema>;

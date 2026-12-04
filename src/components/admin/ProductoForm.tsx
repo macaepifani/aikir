@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { arbolDeCategorias } from "@/domain/categorias";
 import { llamarAdmin } from "@/features/admin/api";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -31,7 +32,8 @@ export interface ProductoFormDatos {
 }
 
 interface Props {
-  categorias: { id: string; nombre: string }[];
+  /** Categorías entre las que se puede elegir (principales y subcategorías) */
+  categorias: { id: string; nombre: string; orden: number; padreId: string | null }[];
   /** Presente al editar */
   edicion?: { id: string; expectedUpdatedAt: string };
   inicial?: ProductoFormDatos;
@@ -39,6 +41,8 @@ interface Props {
   nombresExistentes?: string[];
   /** Solo al crear: temática con la que se abre la ayuda de nombres */
   tematicaInicial?: string;
+  /** Solo al crear: categoría preseleccionada (la del producto anterior) */
+  categoriaInicial?: string;
 }
 
 const VACIO: ProductoFormDatos = {
@@ -83,9 +87,13 @@ export function ProductoForm({
   inicial = VACIO,
   nombresExistentes,
   tematicaInicial,
+  categoriaInicial,
 }: Props) {
   const router = useRouter();
-  const [d, setD] = useState<ProductoFormDatos>(inicial);
+  const [d, setD] = useState<ProductoFormDatos>({
+    ...inicial,
+    categoriaId: inicial.categoriaId || categoriaInicial || "",
+  });
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [mensaje, setMensaje] = useState<{
     tipo: "ok" | "error";
@@ -155,7 +163,8 @@ export function ProductoForm({
       setMensaje({ tipo: "ok", texto: "Cambios guardados." });
       router.refresh();
     } else {
-      router.push(`/admin/productos/${(r.datos as { id: string }).id}`);
+      // La ficha muestra «Producto creado» con el atajo para crear otro
+      router.push(`/admin/productos/${(r.datos as { id: string }).id}?creado=1`);
     }
   }
 
@@ -205,11 +214,22 @@ export function ProductoForm({
           className="min-h-12 rounded-xl border border-arena bg-crema px-4 text-base"
         >
           <option value="">Elegí una categoría</option>
-          {categorias.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.nombre}
-            </option>
-          ))}
+          {/* Las principales con subcategorías agrupan a sus hijas (Mujer › Top, Remeras…); las que no tienen, se eligen directo */}
+          {arbolDeCategorias(categorias).map(({ categoria, hijas }) =>
+            hijas.length > 0 ? (
+              <optgroup key={categoria.id} label={categoria.nombre}>
+                {hijas.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {categoria.nombre} › {h.nombre}
+                  </option>
+                ))}
+              </optgroup>
+            ) : (
+              <option key={categoria.id} value={categoria.id}>
+                {categoria.nombre}
+              </option>
+            ),
+          )}
         </select>
         {errores["categoriaId"] ? (
           <p className="text-sm text-oferta">{errores["categoriaId"]}</p>

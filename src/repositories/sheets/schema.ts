@@ -39,8 +39,25 @@ export const ENCABEZADOS = {
     "tipo",
     "fecha_carga",
   ],
-  Categorias: ["id", "nombre", "slug", "descripcion", "imagen", "orden", "activo"],
+  Categorias: [
+    "id",
+    "nombre",
+    "slug",
+    "descripcion",
+    "imagen",
+    "orden",
+    "activo",
+    "categoria_padre_id",
+  ],
 } as const;
+
+/**
+ * Cantidad de columnas del final que pueden faltar en la planilla (se agregaron después).
+ * Así una planilla anterior sigue funcionando; el panel agrega el encabezado la primera vez que hace falta.
+ */
+export const COLUMNAS_OPCIONALES: Partial<Record<keyof typeof ENCABEZADOS, number>> = {
+  Categorias: 1,
+};
 
 export type Pestana = keyof typeof ENCABEZADOS;
 
@@ -121,6 +138,8 @@ const categoriaFila = z.object({
   imagen: vacioANull(z.string().min(1)),
   orden: entero(0),
   activo: bool,
+  /** Vacío = categoría principal (Mujer, Hombre…); con valor = subcategoría de esa principal */
+  categoria_padre_id: vacioANull(id("cat")),
 });
 
 export const mappers = {
@@ -179,6 +198,7 @@ export const mappers = {
       imagen: r.imagen,
       orden: r.orden,
       activo: r.activo,
+      padreId: r.categoria_padre_id,
     };
   },
 };

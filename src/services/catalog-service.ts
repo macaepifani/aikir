@@ -1,3 +1,4 @@
+import { arbolDeCategorias, estaActivaEfectiva } from "@/domain/categorias";
 import {
   aItem,
   aTarjeta,
@@ -29,6 +30,8 @@ export class CatalogoNoDisponibleError extends Error {
 export interface DetalleProducto {
   producto: Product;
   categoria: Category | null;
+  /** Categoría principal si el producto está en una subcategoría (para el recorrido «Mujer › Top») */
+  categoriaPadre: Category | null;
   /** Solo variantes activas con stock. Vacío si el producto está agotado. */
   variantes: ProductVariant[];
   imagenes: ProductImage[];
@@ -38,7 +41,8 @@ export interface DetalleProducto {
 
 export interface Catalogo {
   items: ItemCatalogo[];
-  categorias: { slug: string; nombre: string }[];
+  /** Principales y subcategorías que tienen productos disponibles. `padreSlug` es null en las principales. */
+  categorias: { slug: string; nombre: string; padreSlug: string | null }[];
   facetas: Facetas;
 }
 
@@ -97,15 +101,19 @@ export class CatalogService {
   async catalogo(): Promise<Catalogo> {
     const s = await this.obtenerSnapshot();
     const items = productosDisponibles(s).map((d) => aItem(d, s.categorias));
-    const slugs = new Set(items.map((i) => i.categoriaSlug));
-    return {
-      items,
-      categorias: s.categorias
-        .filter((c) => c.activo && slugs.has(c.slug))
-        .sort((a, b) => a.orden - b.orden)
-        .map((c) => ({ slug: c.slug, nombre: c.nombre })),
-      facetas: calcularFacetas(items),
-    };
+    const conProductos = new Set(items.map((i) => i.categoriaSlug));
+    const categorias: Catalogo["categorias"] = [];
+    for (const { categoria, hijas } of arbolDeCategorias(
+      s.categorias.filter((c) => estaActivaEfectiva(c, s.categorias)),
+    )) {
+      const hijasConProductos = hijas.filter((h) => conProductos.has(h.slug));
+      if (hijasConProductos.length === 0 && !conProductos.has(categoria.slug)) continue;
+      categorias.push({ slug: categoria.slug, nombre: categoria.nombre, padreSlug: null });
+      for (const h of hijasConProductos) {
+        categorias.push({ slug: h.slug, nombre: h.nombre, padreSlug: categoria.slug });
+      }
+    }
+    return { items, categorias, facetas: calcularFacetas(items) };
   }
 
   async destacados(max = 4): Promise<TarjetaProducto[]> {
@@ -132,13 +140,13 @@ export class CatalogService {
       .map(aTarjeta);
   }
 
-  /** Categorías activas que tienen al menos un producto disponible. */
+  /** Categorías principales activas con al menos un producto disponible (en ellas o en sus subcategorías). */
   async categorias(): Promise<Category[]> {
     const s = await this.obtenerSnapshot();
-    const conProductos = new Set(productosDisponibles(s).map((d) => d.producto.categoriaId));
-    return s.categorias
-      .filter((c) => c.activo && conProductos.has(c.id))
-      .sort((a, b) => a.orden - b.orden);
+    const ids = new Set(productosDisponibles(s).map((d) => d.producto.categoriaId));
+    return arbolDeCategorias(s.categorias.filter((c) => estaActivaEfectiva(c, s.categorias)))
+      .filter(({ categoria, hijas }) => ids.has(categoria.id) || hijas.some((h) => ids.has(h.id)))
+      .map(({ categoria }) => categoria);
   }
 
   /**
@@ -150,6 +158,9 @@ export class CatalogService {
     const producto = s.productos.find((p) => p.slug === slug);
     if (!producto || !producto.activo || producto.eliminado) return null;
     const categoria = s.categorias.find((c) => c.id === producto.categoriaId) ?? null;
+    const categoriaPadre = categoria?.padreId
+      ? (s.categorias.find((c) => c.id === categoria.padreId) ?? null)
+      : null;
     const variantes = variantesComprables(s.variantes.filter((v) => v.productoId === producto.id));
     const imagenes = s.imagenes
       .filter((i) => i.productoId === producto.id)
@@ -157,6 +168,7 @@ export class CatalogService {
     return {
       producto,
       categoria,
+      categoriaPadre,
       variantes,
       imagenes,
       agotado: variantes.length === 0,

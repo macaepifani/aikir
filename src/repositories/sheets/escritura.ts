@@ -3,7 +3,7 @@ import type { Celda } from "./parse";
 import { ENCABEZADOS, type Pestana } from "./schema";
 
 /** Letra de columna para n columnas (1 → A, 13 → M). */
-const letra = (n: number): string => String.fromCharCode(64 + n);
+export const letra = (n: number): string => String.fromCharCode(64 + n);
 
 /** Rango A1 de una fila completa de la pestaña, ej. «Productos!A5:M5». */
 export function rangoFila(pestana: Pestana, fila: number): string {
@@ -59,6 +59,7 @@ export const filaCategoria = (c: Category): Celda[] => [
   c.imagen ?? "",
   c.orden,
   c.activo,
+  c.padreId ?? "",
 ];
 
 export const filaImagen = (i: ProductImage): Celda[] => [

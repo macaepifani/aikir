@@ -1,3 +1,4 @@
+import { estaActivaEfectiva } from "./categorias";
 import type { Category, CatalogSnapshot, Product, ProductImage, ProductVariant } from "./types";
 
 /** Datos que necesita una tarjeta de producto. Sin cantidades de stock (decisión D6). */
@@ -51,7 +52,10 @@ const imagenesOrdenadas = (imagenes: ProductImage[]): ProductImage[] =>
  * una variante comprable (decisión D6). Los agotados quedan fuera, pero su URL sigue existiendo.
  */
 export function productosDisponibles(s: CatalogSnapshot): ProductoDisponible[] {
-  const categoriasActivas = new Set(s.categorias.filter((c) => c.activo).map((c) => c.id));
+  // Una subcategoría solo cuenta si su categoría principal también está activa
+  const categoriasActivas = new Set(
+    s.categorias.filter((c) => estaActivaEfectiva(c, s.categorias)).map((c) => c.id),
+  );
   return s.productos
     .filter((p) => p.activo && !p.eliminado && categoriasActivas.has(p.categoriaId))
     .map((producto) => ({
@@ -77,6 +81,8 @@ export function aTarjeta(d: ProductoDisponible): TarjetaProducto {
 export interface ItemCatalogo {
   tarjeta: TarjetaProducto;
   categoriaSlug: string;
+  /** Slug de la categoría principal si el producto está en una subcategoría (ej. «mujer»); null si no */
+  categoriaPadreSlug: string | null;
   talles: string[];
   colores: Opcion[];
   /** Precio vigente (oferta si hay) */
@@ -87,9 +93,12 @@ export interface ItemCatalogo {
 }
 
 export function aItem(d: ProductoDisponible, categorias: Category[]): ItemCatalogo {
+  const categoria = categorias.find((c) => c.id === d.producto.categoriaId);
+  const padre = categoria?.padreId ? categorias.find((c) => c.id === categoria.padreId) : undefined;
   return {
     tarjeta: aTarjeta(d),
-    categoriaSlug: categorias.find((c) => c.id === d.producto.categoriaId)?.slug ?? "",
+    categoriaSlug: categoria?.slug ?? "",
+    categoriaPadreSlug: padre?.slug ?? null,
     // Los productos sin talle o sin color (ej. una mochila) no aportan opciones a esos filtros
     talles: [...new Set(d.variantes.map((v) => v.talle.trim()).filter(Boolean))],
     colores: [
@@ -109,7 +118,10 @@ export function filtrarItems(items: ItemCatalogo[], f: Filtros): ItemCatalogo[] 
   const q = f.busqueda ? normalizar(f.busqueda) : "";
   const color = f.color ? normalizar(f.color) : "";
   const res = items.filter((it) => {
-    if (f.categoria && it.categoriaSlug !== f.categoria) return false;
+    // Elegir una categoría principal incluye todo lo que hay en sus subcategorías
+    if (f.categoria && it.categoriaSlug !== f.categoria && it.categoriaPadreSlug !== f.categoria) {
+      return false;
+    }
     if (q && !it.texto.includes(q)) return false;
     if (f.precioMin !== undefined && it.precio < f.precioMin) return false;
     if (f.precioMax !== undefined && it.precio > f.precioMax) return false;

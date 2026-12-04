@@ -9,6 +9,8 @@ export interface Category {
   imagen: string | null;
   orden: number;
   activo: boolean;
+  /** null = categoría principal (Mujer, Hombre, Unisex…); con valor = subcategoría de esa principal */
+  padreId: string | null;
 }
 
 export interface Product {

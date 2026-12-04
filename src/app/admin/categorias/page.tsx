@@ -8,15 +8,14 @@ export const dynamic = "force-dynamic";
 export default async function Categorias() {
   const panel = await leerPanelAdmin().catch(() => null);
   if (!panel) return <p className="rounded-xl bg-crema p-5">No se pudo leer la planilla.</p>;
-  const categorias = [...panel.categorias]
-    .sort((a, b) => a.orden - b.orden)
-    .map((c) => ({
-      id: c.id,
-      nombre: c.nombre,
-      descripcion: c.descripcion,
-      orden: c.orden,
-      activo: c.activo,
-    }));
+  const categorias = [...panel.categorias].map((c) => ({
+    id: c.id,
+    nombre: c.nombre,
+    descripcion: c.descripcion,
+    orden: c.orden,
+    activo: c.activo,
+    padreId: c.padreId,
+  }));
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       <h1 className="text-4xl md:text-6xl">Categorías</h1>

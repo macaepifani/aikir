@@ -5,6 +5,7 @@ import type {
   ProductImage,
   ProductVariant,
 } from "@/domain/types";
+import { prefijoDeSlug } from "@/domain/categorias";
 import { claveCombinacion, etiquetaVariante } from "@/domain/variantes";
 import { generarId, slugificar } from "@/lib/ids";
 import {
@@ -21,6 +22,7 @@ import type {
   ActualizarProductoInput,
   CambioStockInput,
   CategoriaInput,
+  CrearCategoriaInput,
   CrearProductoInput,
   VarianteInput,
 } from "@/validation/admin";
@@ -294,17 +296,37 @@ export class ProductAdminService {
     await this.aplicar(cambios);
   }
 
-  async crearCategoria(input: CategoriaInput): Promise<{ id: string; slug: string }> {
+  /**
+   * Crea una categoría principal o, con `padreId`, una subcategoría. Solo hay dos niveles.
+   * El nombre no se puede repetir dentro de la misma principal («Remeras» sí puede estar en Mujer y en Hombre),
+   * y el slug de una subcategoría incluye a su principal («mujer-remeras»).
+   */
+  async crearCategoria(input: CrearCategoriaInput): Promise<{ id: string; slug: string }> {
     const { snapshot, filas } = await this.o.store.leer();
-    if (snapshot.categorias.some((c) => c.nombre.toLowerCase() === input.nombre.toLowerCase())) {
-      throw new ValidacionNegocioError("Ya existe una categoría con ese nombre", "nombre");
+    const padre = input.padreId ? snapshot.categorias.find((c) => c.id === input.padreId) : null;
+    if (input.padreId && (!padre || padre.padreId !== null)) {
+      throw new ValidacionNegocioError(
+        "La categoría principal elegida no existe, o ya es una subcategoría",
+        "padreId",
+      );
     }
+    this.nombreLibre(snapshot, input.nombre, padre?.id ?? null);
+
     const id = this.nuevoId("cat");
     const slug = slugUnico(
-      slugificar(input.nombre),
+      slugificar(prefijoDeSlug(padre ?? null, input.nombre)),
       new Set(snapshot.categorias.map((c) => c.slug)),
     );
-    const categoria: Category = { id, slug, imagen: null, ...input };
+    const categoria: Category = {
+      id,
+      slug,
+      nombre: input.nombre,
+      descripcion: input.descripcion,
+      imagen: null,
+      orden: input.orden,
+      activo: input.activo,
+      padreId: padre?.id ?? null,
+    };
     await this.aplicar([
       {
         pestana: "Categorias",
@@ -315,18 +337,35 @@ export class ProductAdminService {
     return { id, slug };
   }
 
+  private nombreLibre(
+    snapshot: CatalogSnapshot,
+    nombre: string,
+    padreId: string | null,
+    ignorarId?: string,
+  ) {
+    const repetida = snapshot.categorias.some(
+      (c) =>
+        c.id !== ignorarId &&
+        (c.padreId ?? null) === padreId &&
+        c.nombre.toLowerCase() === nombre.toLowerCase(),
+    );
+    if (repetida) {
+      throw new ValidacionNegocioError(
+        padreId
+          ? "Ya existe una subcategoría con ese nombre en esta categoría"
+          : "Ya existe una categoría con ese nombre",
+        "nombre",
+      );
+    }
+  }
+
+  /** Edita nombre, descripción, orden y estado. El lugar en el árbol (la principal) y el slug no cambian. */
   async actualizarCategoria(id: string, input: CategoriaInput): Promise<void> {
     const { snapshot, filas } = await this.o.store.leer();
     const actual = snapshot.categorias.find((c) => c.id === id);
     const fila = indiceFilas(filas.Categorias).get(id);
     if (!actual || !fila) throw new NoEncontradoError("Categoría no encontrada");
-    if (
-      snapshot.categorias.some(
-        (c) => c.id !== id && c.nombre.toLowerCase() === input.nombre.toLowerCase(),
-      )
-    ) {
-      throw new ValidacionNegocioError("Ya existe una categoría con ese nombre", "nombre");
-    }
+    this.nombreLibre(snapshot, input.nombre, actual.padreId, id);
     await this.aplicar([
       { pestana: "Categorias", fila, valores: filaCategoria({ ...actual, ...input }) },
     ]);

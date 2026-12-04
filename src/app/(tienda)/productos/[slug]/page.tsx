@@ -64,7 +64,8 @@ export default async function Producto({ params }: Params) {
   }
   if (!r.datos) notFound();
 
-  const { producto, categoria, variantes, imagenes, agotado, relacionados } = r.datos;
+  const { producto, categoria, categoriaPadre, variantes, imagenes, agotado, relacionados } =
+    r.datos;
   const { PUBLIC_IMAGES_BASE_URL } = getEnv();
   const fotos = imagenes
     .map((i) => ({
@@ -96,7 +97,16 @@ export default async function Producto({ params }: Params) {
         <a href="/productos" className="hover:text-chocolate">
           Productos
         </a>
-        {categoria ? <span> / {categoria.nombre}</span> : null}
+        {[categoriaPadre, categoria].map((c) =>
+          c ? (
+            <span key={c.id}>
+              {" / "}
+              <a href={`/productos?categoria=${c.slug}`} className="hover:text-chocolate">
+                {c.nombre}
+              </a>
+            </span>
+          ) : null,
+        )}
       </nav>
 
       <div className="grid gap-8 md:grid-cols-2 md:gap-14">

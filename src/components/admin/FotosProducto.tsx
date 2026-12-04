@@ -217,7 +217,7 @@ export function FotosProducto({ productoId, fotos, imagenesBase, quitarFondoDisp
   };
 
   return (
-    <section className="flex flex-col gap-5" aria-labelledby="titulo-fotos">
+    <section id="fotos" className="flex scroll-mt-24 flex-col gap-5" aria-labelledby="titulo-fotos">
       <h2 id="titulo-fotos" className="text-3xl">
         Fotos
       </h2>

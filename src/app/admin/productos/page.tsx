@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { estadoStock, stockTotal } from "@/domain/admin";
+import { nombreCompleto } from "@/domain/categorias";
 import { leerPanelAdmin } from "@/services/admin";
 import { ProductoLista } from "@/components/admin/ProductoLista";
 import { ButtonLink } from "@/components/ui/Button";
@@ -13,7 +14,9 @@ export default async function Productos() {
   if (panel === null || panel === "error") {
     return <p className="rounded-xl bg-crema p-5">No se pudo leer la planilla.</p>;
   }
-  const categorias = new Map(panel.categorias.map((c) => [c.id, c.nombre]));
+  const categorias = new Map(
+    panel.categorias.map((c) => [c.id, nombreCompleto(c, panel.categorias)]),
+  );
   const filas = [...panel.productos]
     .sort((a, b) => b.fechaActualizacion.localeCompare(a.fechaActualizacion))
     .map((p) => ({
