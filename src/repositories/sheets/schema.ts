@@ -92,9 +92,10 @@ const productoFila = z
 const varianteFila = z.object({
   id: id("var"),
   producto_id: id("prd"),
-  talle: texto.pipe(z.string().min(1).max(20)),
-  color: texto.pipe(z.string().min(1).max(40)),
-  codigo_color: z.string().regex(/^#[0-9A-Fa-f]{6}$/),
+  // Opcionales: una mochila no tiene talle y una prenda estampada puede no tener un único tono
+  talle: texto.pipe(z.string().max(20)),
+  color: texto.pipe(z.string().max(40)),
+  codigo_color: vacioANull(z.string().regex(/^#[0-9A-Fa-f]{6}$/)),
   stock: entero(0),
   activo: bool,
   fecha_actualizacion: fecha,

@@ -45,7 +45,7 @@ export const filaVariante = (v: ProductVariant): Celda[] => [
   v.productoId,
   v.talle,
   v.color,
-  v.codigoColor,
+  v.codigoColor ?? "",
   v.stock,
   v.activo,
   v.fechaActualizacion,

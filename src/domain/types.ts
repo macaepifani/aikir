@@ -30,10 +30,12 @@ export interface Product {
 export interface ProductVariant {
   id: string;
   productoId: string;
+  /** Vacío si el producto no tiene talles (ej. una mochila) */
   talle: string;
+  /** Vacío si el producto no tiene colores */
   color: string;
-  /** #RRGGBB */
-  codigoColor: string;
+  /** #RRGGBB, o null si no hay un tono único (ej. prenda estampada con varios colores) */
+  codigoColor: string | null;
   stock: number;
   activo: boolean;
   fechaActualizacion: string;

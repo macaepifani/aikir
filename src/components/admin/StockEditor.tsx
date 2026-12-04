@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { etiquetaVariante } from "@/domain/variantes";
 import { llamarAdmin } from "@/features/admin/api";
 import { Button } from "@/components/ui/Button";
 
@@ -9,7 +10,7 @@ export interface VarianteStock {
   id: string;
   talle: string;
   color: string;
-  codigoColor: string;
+  codigoColor: string | null;
   stock: number;
   activo: boolean;
   expectedUpdatedAt: string;
@@ -128,12 +129,14 @@ export function StockEditor({ productos }: { productos: ProductoStock[] }) {
                     >
                       <div className="min-w-0">
                         <p className="flex items-center gap-2 text-sm">
-                          <span
-                            aria-hidden
-                            className="inline-block size-4 shrink-0 rounded-full border border-black/10"
-                            style={{ backgroundColor: v.codigoColor }}
-                          />
-                          {v.color} · {v.talle}
+                          {v.codigoColor ? (
+                            <span
+                              aria-hidden
+                              className="inline-block size-4 shrink-0 rounded-full border border-black/10"
+                              style={{ backgroundColor: v.codigoColor }}
+                            />
+                          ) : null}
+                          {etiquetaVariante(v)}
                           {!v.activo ? (
                             <span className="text-xs text-taupe">(inactiva)</span>
                           ) : null}
@@ -143,7 +146,7 @@ export function StockEditor({ productos }: { productos: ProductoStock[] }) {
                       <div className="flex items-center rounded-full border border-arena">
                         <button
                           type="button"
-                          aria-label={`Restar una unidad de ${p.nombre}, ${v.color} ${v.talle}`}
+                          aria-label={`Restar una unidad de ${p.nombre}, ${etiquetaVariante(v)}`}
                           className="size-12 text-xl disabled:opacity-40"
                           disabled={valor <= 0}
                           onClick={() => poner(v, valor - 1)}
@@ -153,14 +156,14 @@ export function StockEditor({ productos }: { productos: ProductoStock[] }) {
                         <input
                           type="text"
                           inputMode="numeric"
-                          aria-label={`Stock de ${p.nombre}, ${v.color} ${v.talle}`}
+                          aria-label={`Stock de ${p.nombre}, ${etiquetaVariante(v)}`}
                           value={valor}
                           onChange={(e) => poner(v, Number(e.target.value.replace(/\D/g, "")))}
                           className="w-14 bg-transparent text-center tabular-nums"
                         />
                         <button
                           type="button"
-                          aria-label={`Sumar una unidad de ${p.nombre}, ${v.color} ${v.talle}`}
+                          aria-label={`Sumar una unidad de ${p.nombre}, ${etiquetaVariante(v)}`}
                           className="size-12 text-xl"
                           onClick={() => poner(v, valor + 1)}
                         >

@@ -20,8 +20,8 @@ export interface ProductoDisponible {
 
 export interface Opcion {
   valor: string;
-  /** Solo para colores */
-  codigo?: string;
+  /** Solo para colores; null si el color no tiene un tono único */
+  codigo?: string | null;
 }
 
 export interface Filtros {
@@ -90,10 +90,13 @@ export function aItem(d: ProductoDisponible, categorias: Category[]): ItemCatalo
   return {
     tarjeta: aTarjeta(d),
     categoriaSlug: categorias.find((c) => c.id === d.producto.categoriaId)?.slug ?? "",
-    talles: [...new Set(d.variantes.map((v) => v.talle))],
+    // Los productos sin talle o sin color (ej. una mochila) no aportan opciones a esos filtros
+    talles: [...new Set(d.variantes.map((v) => v.talle.trim()).filter(Boolean))],
     colores: [
       ...new Map(
-        d.variantes.map((v) => [normalizar(v.color), { valor: v.color, codigo: v.codigoColor }]),
+        d.variantes
+          .filter((v) => v.color.trim() !== "")
+          .map((v) => [normalizar(v.color), { valor: v.color, codigo: v.codigoColor }]),
       ).values(),
     ],
     precio: precioVigente(d.producto),

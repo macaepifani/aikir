@@ -34,12 +34,19 @@ export function construirMensajePedido(comprador: DatosComprador, lineas: LineaP
     ...(direccion ? [`*Dirección:* ${direccion}`] : []),
   ];
 
-  const productos = lineas.map(
-    (l, i) =>
-      `${i + 1}. ${limpiarTexto(l.nombre)}\n` +
-      `   Color: ${limpiarTexto(l.color)} · Talle: ${limpiarTexto(l.talle)}\n` +
+  const productos = lineas.map((l, i) => {
+    // Solo se nombra lo que el producto tiene: una mochila no lleva «Talle», una prenda lisa no lleva «Color»
+    const color = limpiarTexto(l.color);
+    const talle = limpiarTexto(l.talle);
+    const detalle = [color ? `Color: ${color}` : "", talle ? `Talle: ${talle}` : ""]
+      .filter(Boolean)
+      .join(" · ");
+    return [
+      `${i + 1}. ${limpiarTexto(l.nombre)}`,
+      ...(detalle ? [`   ${detalle}`] : []),
       `   ${l.cantidad} x ${formatearPrecio(l.precioUnitario)} = ${formatearPrecio(l.subtotal)}`,
-  );
+    ].join("\n");
+  });
 
   return [
     "¡Hola AIKIR! Quiero hacer este pedido:",

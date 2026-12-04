@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { requiereDireccion } from "@/domain/entrega";
 import { construirMensajePedido, urlWhatsapp, type DatosComprador } from "@/domain/whatsapp";
+import { descripcionVariante } from "@/domain/variantes";
 import { formatearPrecio } from "@/lib/money";
 import { validarCarrito } from "@/features/cart/api";
 import { useCarritoValidado } from "@/features/cart/useCarritoValidado";
@@ -222,9 +223,9 @@ export function CheckoutForm({ whatsappNumber, modalidades }: Props) {
             <li key={l.variantId} className="flex justify-between gap-3">
               <span>
                 {l.cantidad} × {l.nombre}
-                <span className="block text-taupe">
-                  {l.color} · Talle {l.talle}
-                </span>
+                {descripcionVariante(l) ? (
+                  <span className="block text-taupe">{descripcionVariante(l)}</span>
+                ) : null}
               </span>
               <span className="shrink-0">{formatearPrecio(l.subtotal)}</span>
             </li>

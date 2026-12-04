@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { descripcionVariante } from "@/domain/variantes";
 import { formatearPrecio } from "@/lib/money";
 import { useCarritoValidado } from "@/features/cart/useCarritoValidado";
 import { ButtonLink } from "@/components/ui/Button";
@@ -100,12 +101,14 @@ export function CartView() {
                       {l.nombre}
                     </Link>
                     <p className="mt-1 flex items-center gap-2 text-sm text-taupe">
-                      <span
-                        aria-hidden
-                        className="inline-block size-3 rounded-full border border-black/10"
-                        style={{ backgroundColor: l.codigoColor }}
-                      />
-                      {l.color} · Talle {l.talle}
+                      {l.codigoColor ? (
+                        <span
+                          aria-hidden
+                          className="inline-block size-3 rounded-full border border-black/10"
+                          style={{ backgroundColor: l.codigoColor }}
+                        />
+                      ) : null}
+                      {descripcionVariante(l)}
                     </p>
                   </div>
                   <p className="shrink-0 text-sm">{formatearPrecio(l.precioUnitario)}</p>
@@ -114,7 +117,7 @@ export function CartView() {
                   <QuantityStepper
                     cantidad={l.cantidad}
                     onChange={(c) => cambiar(l.variantId, c)}
-                    etiqueta={`${l.nombre}, talle ${l.talle}`}
+                    etiqueta={[l.nombre, descripcionVariante(l)].filter(Boolean).join(", ")}
                   />
                   <div className="flex items-center gap-4">
                     <p className="font-medium">{formatearPrecio(l.subtotal)}</p>

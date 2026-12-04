@@ -8,7 +8,7 @@ export interface LineaPedido {
   nombre: string;
   talle: string;
   color: string;
-  codigoColor: string;
+  codigoColor: string | null;
   /** Clave pública de la foto principal, o null */
   imagen: string | null;
   cantidad: number;

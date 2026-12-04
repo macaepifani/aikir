@@ -74,7 +74,7 @@ export default async function EditarProducto({ params }: Props) {
               expectedUpdatedAt: v.fechaActualizacion,
               talle: v.talle,
               color: v.color,
-              codigoColor: v.codigoColor,
+              codigoColor: v.codigoColor ?? "",
               stock: String(v.stock),
               activo: v.activo,
             })),

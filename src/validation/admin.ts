@@ -12,10 +12,21 @@ const campoCorto = (min: number, max: number) =>
     .max(max, `Máximo ${max} caracteres`)
     .refine((v) => !/^[=+\-@]/.test(v), "No puede empezar con = + - ni @");
 
+/** Igual que campoCorto pero puede quedar vacío (talle y color son opcionales). */
+const campoOpcional = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Máximo ${max} caracteres`)
+    .refine((v) => !/^[=+-@]/.test(v), "No puede empezar con = + - ni @");
+
 const entero = (min: number, max: number) => z.number().int().min(min).max(max);
 
 const precio = entero(1, 100_000_000);
-const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido (#RRGGBB)");
+const hex = z
+  .string()
+  .regex(/^#[0-9A-Fa-f]{6}$/, "Color inválido (#RRGGBB)")
+  .nullable();
 
 const camposProducto = {
   nombre: campoCorto(1, 120),
@@ -43,8 +54,11 @@ export const varianteInputSchema = z.object({
     .optional(),
   /** Para detectar ediciones concurrentes de una variante existente */
   expectedUpdatedAt: z.string().optional(),
-  talle: campoCorto(1, 20),
-  color: campoCorto(1, 40),
+  /** Opcional: vacío si el producto no tiene talles (ej. una mochila) */
+  talle: campoOpcional(20),
+  /** Opcional: vacío si el producto no tiene colores */
+  color: campoOpcional(40),
+  /** Opcional: null si no hay un tono único (ej. prenda estampada con varios colores) */
   codigoColor: hex,
   stock: entero(0, 99_999),
   activo: z.boolean(),

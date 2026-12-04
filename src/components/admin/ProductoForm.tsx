@@ -12,6 +12,7 @@ export interface VarianteForm {
   expectedUpdatedAt?: string;
   talle: string;
   color: string;
+  /** Vacío = sin tono (ej. estampado con varios colores) */
   codigoColor: string;
   stock: string;
   activo: boolean;
@@ -122,7 +123,7 @@ export function ProductoForm({
         expectedUpdatedAt: v.expectedUpdatedAt,
         talle: v.talle,
         color: v.color,
-        codigoColor: v.codigoColor,
+        codigoColor: v.codigoColor || null,
         stock: entero(v.stock),
         activo: v.activo,
       })),
@@ -249,9 +250,14 @@ export function ProductoForm({
         <h2 id="titulo-variantes" className="text-3xl">
           Talles y colores
         </h2>
+        <p className="text-sm text-taupe">
+          Todo es opcional: una mochila no tiene talle, y un estampado con varios colores puede no
+          tener un tono. Si el producto no tiene talles ni colores, agregá una sola variante con el
+          stock.
+        </p>
         {d.variantes.length === 0 ? (
           <p className="text-sm text-taupe">
-            Todavía no hay variantes. Sin variantes con stock el producto no se muestra.
+            Todavía no hay variantes. Sin una variante con stock el producto no se muestra.
           </p>
         ) : null}
         {d.variantes.map((v, i) => (
@@ -266,6 +272,7 @@ export function ProductoForm({
               <Input
                 etiqueta="Talle"
                 name={`talle-${i}`}
+                placeholder="Opcional"
                 value={v.talle}
                 error={errores[`variantes.${i}.talle`]}
                 onChange={(e) => ponerVariante(i, { talle: e.target.value })}
@@ -273,6 +280,7 @@ export function ProductoForm({
               <Input
                 etiqueta="Color"
                 name={`color-${i}`}
+                placeholder="Opcional"
                 value={v.color}
                 error={errores[`variantes.${i}.color`]}
                 onChange={(e) => ponerVariante(i, { color: e.target.value })}
@@ -281,15 +289,35 @@ export function ProductoForm({
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={`codigo-${i}`} className="etiqueta text-marron">
-                  Tono
+                  Tono (opcional)
                 </label>
-                <input
-                  id={`codigo-${i}`}
-                  type="color"
-                  value={v.codigoColor}
-                  onChange={(e) => ponerVariante(i, { codigoColor: e.target.value })}
-                  className="h-12 w-full cursor-pointer rounded-xl border border-arena bg-crema p-1"
-                />
+                {v.codigoColor ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      id={`codigo-${i}`}
+                      type="color"
+                      value={v.codigoColor}
+                      onChange={(e) => ponerVariante(i, { codigoColor: e.target.value })}
+                      className="h-12 w-full cursor-pointer rounded-xl border border-arena bg-crema p-1"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => ponerVariante(i, { codigoColor: "" })}
+                      className="etiqueta min-h-12 shrink-0 px-2 text-oferta underline"
+                    >
+                      Sin tono
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    id={`codigo-${i}`}
+                    type="button"
+                    onClick={() => ponerVariante(i, { codigoColor: "#000000" })}
+                    className="min-h-12 rounded-xl border border-dashed border-arena bg-crema px-3 text-sm text-taupe"
+                  >
+                    Sin tono · tocá para elegir uno
+                  </button>
+                )}
               </div>
               <Input
                 etiqueta="Stock"
@@ -328,12 +356,12 @@ export function ProductoForm({
               ...x,
               variantes: [
                 ...x.variantes,
-                { talle: "", color: "", codigoColor: "#000000", stock: "0", activo: true },
+                { talle: "", color: "", codigoColor: "", stock: "0", activo: true },
               ],
             }))
           }
         >
-          Agregar talle / color
+          Agregar variante
         </Button>
       </section>
 

@@ -5,6 +5,7 @@ import type {
   ProductImage,
   ProductVariant,
 } from "@/domain/types";
+import { claveCombinacion, etiquetaVariante } from "@/domain/variantes";
 import { generarId, slugificar } from "@/lib/ids";
 import {
   filaCategoria,
@@ -55,9 +56,6 @@ export interface OpcionesAdmin {
   alCambiar?: () => Promise<void>;
 }
 
-const claveCombinacion = (v: { talle: string; color: string }) =>
-  `${v.talle.trim().toLowerCase()}|${v.color.trim().toLowerCase()}`;
-
 function slugUnico(base: string, existentes: Set<string>): string {
   const raiz = base || "producto";
   if (!existentes.has(raiz)) return raiz;
@@ -99,7 +97,7 @@ export class ProductAdminService {
       const k = claveCombinacion(v);
       if (vistas.has(k)) {
         throw new ValidacionNegocioError(
-          `La combinación talle ${v.talle} y color ${v.color} está repetida`,
+          `La variante «${etiquetaVariante(v)}» está repetida`,
           "variantes",
         );
       }
@@ -170,7 +168,7 @@ export class ProductAdminService {
       productoId,
       talle: v.talle,
       color: v.color,
-      codigoColor: v.codigoColor.toUpperCase(),
+      codigoColor: v.codigoColor ? v.codigoColor.toUpperCase() : null,
       stock: v.stock,
       activo: v.activo,
       fechaActualizacion: ahora,
