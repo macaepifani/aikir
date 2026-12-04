@@ -14,7 +14,7 @@ Todo se declara en [`cloudflare.config.ts`](../cloudflare.config.ts).
 ```bash
 npm run typecheck && npm run lint && npm test   # en Windows, `npm test` desde PowerShell
 npx vinext-cloudflare deploy                    # compila y publica
-BASE_URL=https://aikir.aikirinfo.workers.dev npm run test:e2e   # comprobación contra lo publicado
+npm run test:e2e   # por defecto contra https://aikir.com.ar   # comprobación contra lo publicado
 ```
 
 El primer despliegue crea el namespace de KV. La versión nueva queda activa en segundos; hasta un minuto después
@@ -33,11 +33,11 @@ Desde el panel de Cloudflare: Workers → `aikir` → Deployments → elegir una
 
 | Variable | Valor actual | Para qué |
 | --- | --- | --- |
-| `SITE_URL` | `https://aikir.aikirinfo.workers.dev` | URL pública (SEO, sitemap, verificación de origen) |
+| `SITE_URL` | `https://aikir.com.ar` | URL pública (SEO, sitemap, verificación de origen) |
 | `WHATSAPP_NUMBER` | `5492613878428` | Destino de los pedidos |
 | `DELIVERY_OPTIONS` | `Envío a domicilio;Retiro;Envíos a todo el país` | Modalidades del checkout (separadas por `;`) |
 | `GOOGLE_SHEETS_SPREADSHEET_ID` | ID de la planilla | Fuente de verdad del catálogo |
-| `PUBLIC_IMAGES_BASE_URL` | `https://pub-…r2.dev` | Base pública de las fotos |
+| `PUBLIC_IMAGES_BASE_URL` | `https://img.aikir.com.ar` | Base pública de las fotos |
 | `BG_REMOVAL_PROVIDER` | `cloudflare` | `none` deshabilita «Quitar fondo» |
 
 ### Secretos — `npx wrangler secret put NOMBRE --name aikir`
@@ -63,21 +63,30 @@ cargarlo desde el panel (Workers → Settings → Variables and Secrets).
 | Límite de solicitudes | `RATE_CHECKOUT` (60/min por IP), `RATE_ADMIN` (120/min por IP) | Binding de Cloudflare |
 | Access | Aplicación «AIKIR Administración» | Ver [administrador.md](administrador.md) |
 
-## Pasar a `aikir.com.ar`
+## Dominio `aikir.com.ar` (conectado el 3/12/2026)
 
-Requisito: el dominio agregado a Cloudflare (plan Free) con los nameservers delegados desde NIC Argentina y estado «Activo».
+Qué quedó configurado:
 
-1. **Worker en el dominio:** agregar `aikir.com.ar` (y `www`) como dominio personalizado del Worker `aikir`.
-2. **`SITE_URL`:** cambiar a `https://aikir.com.ar` en `cloudflare.config.ts`.
-3. **Access:** actualizar los destinos de la aplicación (`aikir.com.ar/admin`, `/admin/*`, `/api/admin`, `/api/admin/*`).
-   Si `CF_ACCESS_TEAM_DOMAIN` no cambia, no hace falta tocar el secreto; el AUD tampoco cambia al editar la aplicación.
-4. **Fotos:** conectar `img.aikir.com.ar` como dominio personalizado del bucket `aikir-publico` y cambiar
-   `PUBLIC_IMAGES_BASE_URL` a `https://img.aikir.com.ar`. Las rutas guardadas en la planilla no cambian. La política de
-   seguridad (CSP) ya admite ese dominio.
-5. **Redirecciones:** `www.aikir.com.ar` → `aikir.com.ar`; opcionalmente `aikirinfo.workers.dev` → dominio propio.
-6. Publicar y correr `BASE_URL=https://aikir.com.ar npm run test:e2e`.
-7. Probar a mano: login del panel, una subida de fotos y un pedido hasta WhatsApp.
-8. Enviar `https://aikir.com.ar/sitemap.xml` a Google Search Console.
+| Elemento | Configuración |
+| --- | --- |
+| DNS | El dominio está en Cloudflare (plan Free) con los nameservers delegados desde NIC Argentina |
+| Worker | Dominios personalizados `aikir.com.ar` y `www.aikir.com.ar` (en `cloudflare.config.ts`, `domains`) |
+| Redirección | `www.aikir.com.ar` → `aikir.com.ar` (308, en `next.config.ts`). Los parámetros de la dirección (`?x=1`) no se conservan en esta redirección |
+| Fotos | Dominio personalizado `img.aikir.com.ar` en el bucket `aikir-publico` (TLS 1.2 mínimo). Las rutas de la planilla no cambiaron |
+| Access | La aplicación «AIKIR Administración» protege `aikir.com.ar/admin*` y `/api/admin*` (el AUD no cambió, no hubo que tocar secretos) |
+| HTTPS | «Usar siempre HTTPS» activado y TLS mínimo 1.2 en la zona |
+| `workers.dev` | La dirección `aikir.aikirinfo.workers.dev` quedó **deshabilitada** al declarar dominios propios (devuelve 404) |
+
+Pendiente después de publicar: enviar `https://aikir.com.ar/sitemap.xml` a Google Search Console y poner el enlace en la bio de Instagram.
+
+Si el DNS de tu red todavía no conoce el dominio (suele pasar los primeros minutos u horas), las pruebas pueden fallar por ese motivo:
+`HOST_RESOLVER_RULES="MAP aikir.com.ar 104.21.15.53" npm run test:e2e` fuerza la dirección de Cloudflare en el navegador de las pruebas.
+
+### Agregar otro dominio o cambiarlo
+
+1. Agregar el dominio a la zona de Cloudflare y a `domains` en `cloudflare.config.ts`; actualizar `SITE_URL`.
+2. Agregar sus rutas `/admin` y `/api/admin` a los destinos de la aplicación de Access.
+3. Si cambia el dominio de las fotos: `npx cf r2 buckets domains custom create aikir-publico --domain <dominio> --zone-id <zona> --enabled --min-tls 1.2` y `PUBLIC_IMAGES_BASE_URL`.
 
 ## Operación cotidiana
 

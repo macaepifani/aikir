@@ -7,13 +7,13 @@ El panel está en `/admin` y sus endpoints en `/api/admin`. Se protege en **dos 
    (`Cf-Access-Jwt-Assertion`: firma, emisor y audiencia) y que el correo esté en `ADMIN_EMAILS`.
    Si Access no está configurado, el panel **se cierra** (responde 503) y nunca queda abierto.
 
-## Cómo quedó configurado (2/12/2026)
+## Cómo quedó configurado (2/12/2026; dominio propio desde el 3/12/2026)
 
 | Elemento | Valor |
 | --- | --- |
 | Equipo de Zero Trust | `dawn-queen-5d91.cloudflareaccess.com` (nombre automático; se puede cambiar en Zero Trust → Settings) |
 | Aplicación de Access | «AIKIR Administración», tipo *self-hosted*, sesión de 24 h |
-| Rutas protegidas | `aikir.aikirinfo.workers.dev/admin`, `/admin/*`, `/api/admin`, `/api/admin/*` |
+| Rutas protegidas | `aikir.com.ar/admin`, `/admin/*`, `/api/admin`, `/api/admin/*` |
 | Política | Permitir solo el correo `aikirinfo@gmail.com` |
 | Métodos de login | «Código por correo» (One-time PIN) y «Cloudflare» (miembros de la cuenta) |
 
@@ -34,8 +34,8 @@ Hay que hacer **las dos cosas**; con una sola no entra:
 
 ## Dominio propio
 
-Al pasar a `aikir.com.ar` (Etapa 6) hay que cambiar los destinos de la aplicación de Access al nuevo
-dominio, y `SITE_URL` en `cloudflare.config.ts`.
+El panel funciona en `https://aikir.com.ar/admin` (conectado el 3/12/2026). La aplicación de Access conserva también
+las rutas de `aikir.aikirinfo.workers.dev` por si se vuelve a habilitar esa dirección.
 
 ## Probar en local
 

@@ -50,7 +50,7 @@ Si un punto de este archivo contradice a `docs/etapa-0.md`, vale este archivo, p
 | D5 | Fotos de home | Las fotos de portada y la galería editorial son archivos reales dentro del repo (`public/`) en la v1. No se editan desde el panel. |
 | D6 | Stock visible | Solo se muestra lo disponible. Los talles y colores sin stock no aparecen, y un producto sin stock sale del catálogo y de los listados. Su URL sigue funcionando y muestra «Agotado por ahora» con productos relacionados. Nunca se muestran cantidades. Si alguien intenta superar el stock: «No hay más unidades de este talle». |
 
-Dominio: `aikir.com.ar`. Falta confirmar en NIC Argentina quién tiene acceso a la cuenta.
+Dominio: `aikir.com.ar`, conectado a Cloudflare y publicado el 3/12/2026 (ver `docs/despliegue.md`).
 
 ---
 
@@ -126,7 +126,7 @@ src/
 
 ## Estado actual
 
-**Etapas 1 a 5 cerradas (diseño, catálogo con Sheets, carrito y WhatsApp, panel de administración, fotos). Etapa en curso: 6 — Testing, SEO, seguridad, dominio y despliegue.** Pendiente de la 6: conectar `aikir.com.ar` (el dominio todavía no está agregado a Cloudflare) y pasar Access, fotos y `SITE_URL` al dominio nuevo (ver `docs/despliegue.md`).
+**Etapas 1 a 5 cerradas (diseño, catálogo con Sheets, carrito y WhatsApp, panel de administración, fotos). Etapa en curso: 6 — Testing, SEO, seguridad, dominio y despliegue.** Dominio conectado el 3/12/2026. Pendiente: cargar el catálogo real (planilla limpia), fotos de portada y editorial reales, redes sociales y páginas legales.
 
 Alcance cumplido de la Etapa 1 (referencia):
 

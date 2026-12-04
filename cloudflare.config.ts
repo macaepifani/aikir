@@ -3,6 +3,8 @@ import { bindings, defineConfig, defineWorker } from "cf/config";
 export default defineConfig({
   worker: defineWorker({
     name: "aikir",
+    // Dominio propio (la dirección aikir.aikirinfo.workers.dev sigue activa como respaldo)
+    domains: ["aikir.com.ar", "www.aikir.com.ar"],
     entrypoint: "vinext/server/fetch-handler",
     compatibilityDate: "2026-12-01",
     compatibilityFlags: ["nodejs_compat"],
@@ -25,8 +27,8 @@ export default defineConfig({
       // Snapshot del catálogo (Etapa 2)
       CATALOG_KV: bindings.kv(),
       // Variables no secretas. Los secretos se declaran con bindings.secret() y se cargan con `wrangler secret put`.
-      SITE_URL: bindings.text("https://aikir.aikirinfo.workers.dev"),
-      PUBLIC_IMAGES_BASE_URL: bindings.text("https://pub-582a2dfacc334b769b64dfebc8ad1656.r2.dev"),
+      SITE_URL: bindings.text("https://aikir.com.ar"),
+      PUBLIC_IMAGES_BASE_URL: bindings.text("https://img.aikir.com.ar"),
       BG_REMOVAL_PROVIDER: bindings.text("cloudflare"),
       WHATSAPP_NUMBER: bindings.text("5492613878428"),
       DELIVERY_OPTIONS: bindings.text("Envío a domicilio;Retiro;Envíos a todo el país"),

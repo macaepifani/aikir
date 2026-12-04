@@ -26,6 +26,17 @@ const nextConfig: NextConfig = {
   // Por defecto se «transmiten» dentro del <body> y, como las páginas se guardan en caché, también
   // los rastreadores y la vista previa de WhatsApp/Facebook los recibían ahí.
   htmlLimitedBots: /.*/,
+  // www.aikir.com.ar → aikir.com.ar (una sola dirección «oficial», sin contenido duplicado)
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host" as const, value: "www.aikir.com.ar" }],
+        destination: "https://aikir.com.ar/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     if (!produccion) return [];
     return [
