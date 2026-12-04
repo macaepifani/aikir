@@ -1,4 +1,5 @@
 import { getEnv } from "@/config/env";
+import { SITE } from "@/config/site";
 import { jsonLdOrganizacion, serializarJsonLd } from "@/domain/seo";
 import { urlImagen } from "@/lib/images";
 import { conCatalogo } from "@/services/catalog";
@@ -8,7 +9,6 @@ import { Marquee } from "@/components/tienda/Marquee";
 import { ProductGrid } from "@/components/tienda/ProductGrid";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const revalidate = 300;
@@ -33,15 +33,30 @@ export default async function Home() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: serializarJsonLd(jsonLdOrganizacion(sitio, `${sitio}/brand/logo-negro.png`)),
+          __html: serializarJsonLd(
+            jsonLdOrganizacion(
+              sitio,
+              `${sitio}/brand/logo-negro.png`,
+              SITE.redes.map((r) => r.url),
+            ),
+          ),
         }}
       />
       {/* HERO */}
       <section className="relative isolate flex min-h-[calc(100dvh-4rem)] items-end overflow-hidden bg-negro text-crema md:min-h-[calc(100dvh-5rem)]">
-        <PlaceholderImage
-          texto="Foto de campaña pendiente"
-          className="absolute inset-0 -z-10 bg-negro text-white/25"
-        />
+        {/* Vertical en el celular, horizontal desde tablet. Fotos reales en public/campana/ (ver docs/imagenes.md) */}
+        <picture className="absolute inset-0 -z-10">
+          <source media="(min-width: 768px)" srcSet="/campana/portada-horizontal.webp" />
+          <img
+            src="/campana/portada-vertical.webp"
+            alt="Mujer corriendo por un camino de tierra con montañas al fondo, con top beige y calzas marrones"
+            width={1200}
+            height={1490}
+            fetchPriority="high"
+            decoding="async"
+            className="size-full object-cover object-[50%_25%] md:object-[50%_40%]"
+          />
+        </picture>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-negro via-negro/40 to-transparent" />
         <div className="contenedor flex flex-col gap-8 pb-14 md:pb-20">
           <Logo tono="blanco" className="h-auto w-64 animate-aparecer md:w-[28rem]" />
@@ -156,14 +171,24 @@ export default async function Home() {
       <section className="contenedor py-20 md:py-28">
         <Reveal>
           <SectionHeading etiqueta="Editorial" titulo="En movimiento" />
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-12 md:gap-6">
-            <PlaceholderImage
-              texto="Foto editorial pendiente"
-              className="col-span-2 aspect-[4/3] rounded-2xl md:col-span-7 md:aspect-[4/3]"
+          <div className="grid grid-cols-2 gap-4 md:gap-6">
+            <img
+              src="/campana/editorial-1.webp"
+              alt="Manos atándose los cordones de una zapatilla blanca, junto a una botella de agua y una mat de entrenamiento"
+              width={1000}
+              height={1241}
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/5] w-full rounded-2xl bg-beige object-cover"
             />
-            <PlaceholderImage
-              texto="Foto editorial pendiente"
-              className="col-span-2 aspect-[4/3] rounded-2xl md:col-span-5 md:aspect-auto"
+            <img
+              src="/campana/editorial-2.webp"
+              alt="Dos personas sentadas en una manta en un parque, con buzo beige y remera marrón"
+              width={1000}
+              height={1241}
+              loading="lazy"
+              decoding="async"
+              className="mt-10 aspect-[4/5] w-full rounded-2xl bg-beige object-cover md:mt-20"
             />
           </div>
         </Reveal>

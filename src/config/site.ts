@@ -8,8 +8,11 @@ export const SITE = {
     { href: "/#ofertas", etiqueta: "Ofertas" },
     { href: "/#contacto", etiqueta: "Contacto" },
   ],
-  /** Redes sociales: pendientes. Se muestran solo las que tengan URL. */
-  redes: [] as { nombre: string; url: string }[],
+  /** Redes sociales. Se muestran solo las que tengan URL. */
+  redes: [{ nombre: "Instagram", url: "https://www.instagram.com/aikir_/" }] as {
+    nombre: string;
+    url: string;
+  }[],
 };
 
 /**

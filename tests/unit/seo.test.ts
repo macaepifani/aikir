@@ -62,6 +62,16 @@ describe("serializarJsonLd", () => {
     expect(JSON.parse(s).nombre).toBe("</script><script>alert(1)</script>");
   });
 
+  it("la organización incluye sus redes sociales (sameAs) solo si hay", () => {
+    const con = jsonLdOrganizacion("https://aikir.example", "https://aikir.example/logo.png", [
+      "https://www.instagram.com/aikir_/",
+    ]);
+    expect(con.sameAs).toEqual(["https://www.instagram.com/aikir_/"]);
+    expect(
+      jsonLdOrganizacion("https://aikir.example", "https://aikir.example/logo.png"),
+    ).not.toHaveProperty("sameAs");
+  });
+
   it("organización con nombre, url y logo", () => {
     expect(
       jsonLdOrganizacion("https://aikir.example", "https://aikir.example/logo.png"),

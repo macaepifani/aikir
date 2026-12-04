@@ -38,13 +38,14 @@ export function jsonLdProducto(d: DatosProductoSeo) {
   };
 }
 
-export function jsonLdOrganizacion(url: string, logo: string) {
+export function jsonLdOrganizacion(url: string, logo: string, redes: string[] = []) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "AIKIR",
     url,
     logo,
+    ...(redes.length > 0 ? { sameAs: redes } : {}),
   };
 }
 

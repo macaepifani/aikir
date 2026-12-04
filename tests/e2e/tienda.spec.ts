@@ -29,6 +29,38 @@ test.describe("Tienda pública", () => {
     }
   });
 
+  test("el inicio muestra las fotos reales de campaña y ningún marcador «pendiente»", async ({
+    page,
+    isMobile,
+  }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByText(/pendiente/i)).toHaveCount(0);
+
+    const portada = page.locator("picture img");
+    await expect(portada).toBeVisible();
+    const cargada = await portada.evaluate((i: HTMLImageElement) => ({
+      ok: i.complete && i.naturalWidth > 0,
+      archivo: i.currentSrc,
+    }));
+    expect(cargada.ok).toBe(true);
+    // Vertical en celular, horizontal desde tablet
+    expect(cargada.archivo).toContain(isMobile ? "portada-vertical" : "portada-horizontal");
+
+    for (const foto of await page.locator('img[src*="editorial"]').all()) {
+      await foto.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() => foto.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0))
+        .toBe(true);
+    }
+  });
+
+  test("el pie de página enlaza al Instagram de AIKIR", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    const enlace = page.locator("footer").getByRole("link", { name: "Instagram" });
+    await expect(enlace).toHaveAttribute("href", "https://www.instagram.com/aikir_/");
+    await expect(enlace).toHaveAttribute("rel", /noreferrer/);
+  });
+
   test("el menú móvil abre y muestra las cuatro secciones", async ({ page, isMobile }) => {
     test.skip(!isMobile, "solo en celular");
     await page.goto("/", { waitUntil: "networkidle" });
