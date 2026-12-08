@@ -17,7 +17,7 @@ El botón **Actualizar catálogo** vuelve a leer la planilla (sirve si editaste 
 
 ## Crear un producto
 
-1. **Categorías:** si no existe la categoría, creala primero. En Categorías → **Nueva categoría principal** (Mujer, Hombre, Unisex…) y, en cada una, **+ Subcategoría** (Top, Remeras, Short…). Un mismo nombre («Remeras») puede repetirse en principales distintas. En el producto elegís la subcategoría (se muestra «Mujer › Top»).
+1. **Categorías:** si no existe la categoría, creala primero. En Categorías → **Nueva categoría principal** (Mujer, Hombre, Unisex…) y, en cada una, **+ Subcategoría** (Top, Remeras, Short…). Un mismo nombre («Remeras») puede repetirse en principales distintas. En el producto elegís la subcategoría (se muestra «Mujer › Top»). Si tiene que aparecer en más de una (por ejemplo Mujer y Unisex), marcá las otras en **También mostrarlo en**.
 2. **Productos → Nuevo.** Arriba aparece **Ideas de nombres**, un generador de nombres:
    - **Elegí una temática.** El panel te propone nombres inventados para el estampado (por ejemplo «Eclara», «Zanora», «Dilora»). Si no te gusta ninguno, tocá **Más ideas**. También podés elegir una temática que ya usaste o escribir la tuya.
    - **Elegí la prenda.** Con la temática elegida te arma un nombre por prenda: «Top Eclara», «Biker Eclara», «Short Eclara», «Calza Eclara»… Tocá el que quieras y se completa el nombre (lo podés editar). Los que ya creaste figuran como «ya existe».

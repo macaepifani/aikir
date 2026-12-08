@@ -11,10 +11,12 @@ Una planilla con **4 pestañas**, con estos nombres exactos y los encabezados ex
 
 | Pestaña | Encabezados (fila 1, en este orden) |
 | --- | --- |
-| `Productos` | `id`, `nombre`, `slug`, `descripcion`, `categoria_id`, `precio`, `precio_oferta`, `destacado`, `nuevo`, `activo`, `eliminado`, `fecha_creacion`, `fecha_actualizacion` |
+| `Productos` | `id`, `nombre`, `slug`, `descripcion`, `categoria_id`, `precio`, `precio_oferta`, `destacado`, `nuevo`, `activo`, `eliminado`, `fecha_creacion`, `fecha_actualizacion`, `categorias_extra` |
 | `Variantes` | `id`, `producto_id`, `talle`, `color`, `codigo_color`, `stock`, `activo`, `fecha_actualizacion` |
 | `Imagenes` | `id`, `producto_id`, `url_original`, `url_procesada`, `url_publica`, `orden`, `es_principal`, `tipo`, `fecha_carga` |
 | `Categorias` | `id`, `nombre`, `slug`, `descripcion`, `imagen`, `orden`, `activo`, `categoria_padre_id` |
+
+La columna `categorias_extra` (N de `Productos`) también es **opcional** y se agrega sola de la misma forma: guarda los `id` de las categorías adicionales de un producto, separados por coma. `categoria_id` sigue siendo la categoría principal del producto (la que se ve en el recorrido de la ficha). El producto se muestra mientras al menos una de sus categorías esté activa.
 
 La columna `categoria_padre_id` (H de `Categorias`) es **opcional**: si la planilla no la tiene, se lee igual y todas las categorías son principales. Si la cuenta de servicio es **Editor**, el panel la agrega solo la primera vez que se guarda una categoría. Si no, escribí ese encabezado a mano en `Categorias!H1`.
 

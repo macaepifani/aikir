@@ -38,6 +38,7 @@ export const filaProducto = (p: Product): Celda[] => [
   p.eliminado,
   p.fechaCreacion,
   p.fechaActualizacion,
+  p.categoriasExtraIds.join(","),
 ];
 
 export const filaVariante = (v: ProductVariant): Celda[] => [

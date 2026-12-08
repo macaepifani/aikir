@@ -120,7 +120,7 @@ export function construirSnapshot(
   const idsCategoria = new Set(categorias.map((c) => c.id));
 
   const slugsProducto = new Set<string>();
-  const productos = prod.items.filter((p) => {
+  const validos = prod.items.filter((p) => {
     if (!idsCategoria.has(p.categoriaId)) {
       incidencias.push({
         pestana: "Productos",
@@ -135,6 +135,19 @@ export function construirSnapshot(
     }
     slugsProducto.add(p.slug);
     return true;
+  });
+
+  // Una categoría adicional inexistente se ignora; no deja el producto fuera de la tienda
+  const productos = validos.map((p) => {
+    const extras = p.categoriasExtraIds.filter((id) => idsCategoria.has(id));
+    if (extras.length < p.categoriasExtraIds.length) {
+      incidencias.push({
+        pestana: "Productos",
+        fila: 0,
+        mensaje: `${p.id}: categorias_extra con ids inexistentes`,
+      });
+    }
+    return { ...p, categoriasExtraIds: extras };
   });
 
   const idsProducto = new Set(productos.map((p) => p.id));

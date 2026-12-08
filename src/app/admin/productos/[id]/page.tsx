@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEnv } from "@/config/env";
 import { TIPOS_DE_PRENDA } from "@/config/site";
-import { estaActivaEfectiva } from "@/domain/categorias";
+import { categoriasDelProducto, estaActivaEfectiva } from "@/domain/categorias";
 import { separarNombre } from "@/domain/nombres";
 import { leerPanelAdmin } from "@/services/admin";
 import { quitarFondoConfigurado } from "@/services/imagenes";
@@ -31,11 +31,13 @@ export default async function EditarProducto({ params, searchParams }: Props) {
   const variantes = panel.variantes.filter((v) => v.productoId === id);
   const { PUBLIC_IMAGES_BASE_URL } = getEnv();
   const partesNombre = separarNombre(producto.nombre, TIPOS_DE_PRENDA);
-  // Se ofrecen las categorías activas y, aunque esté oculta, la que ya tiene el producto (con su principal)
-  const actual = panel.categorias.find((c) => c.id === producto.categoriaId);
+  // Se ofrecen las categorías activas y, aunque estén ocultas, las que ya tiene el producto (con su principal)
+  const propias = new Set(categoriasDelProducto(producto));
+  for (const c of panel.categorias) {
+    if (propias.has(c.id) && c.padreId) propias.add(c.padreId);
+  }
   const categoriasElegibles = panel.categorias.filter(
-    (c) =>
-      estaActivaEfectiva(c, panel.categorias) || c.id === actual?.id || c.id === actual?.padreId,
+    (c) => estaActivaEfectiva(c, panel.categorias) || propias.has(c.id),
   );
   const fotos = panel.imagenes
     .filter((i) => i.productoId === id)
@@ -111,6 +113,7 @@ export default async function EditarProducto({ params, searchParams }: Props) {
             nombre: producto.nombre,
             descripcion: producto.descripcion,
             categoriaId: producto.categoriaId,
+            categoriasExtraIds: producto.categoriasExtraIds,
             precio: String(producto.precio),
             precioOferta: producto.precioOferta === null ? "" : String(producto.precioOferta),
             destacado: producto.destacado,

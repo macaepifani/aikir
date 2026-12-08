@@ -18,7 +18,7 @@ const campoOpcional = (max: number) =>
     .string()
     .trim()
     .max(max, `Máximo ${max} caracteres`)
-    .refine((v) => !/^[=+-@]/.test(v), "No puede empezar con = + - ni @");
+    .refine((v) => !/^[=+\-@]/.test(v), "No puede empezar con = + - ni @");
 
 const entero = (min: number, max: number) => z.number().int().min(min).max(max);
 
@@ -32,6 +32,11 @@ const camposProducto = {
   nombre: campoCorto(1, 120),
   descripcion: z.string().trim().max(2000),
   categoriaId: z.string().regex(/^cat_[A-Za-z0-9]+$/),
+  /** Otras categorías donde también aparece el producto */
+  categoriasExtraIds: z
+    .array(z.string().regex(/^cat_[A-Za-z0-9]+$/))
+    .max(10, "Máximo 10 categorías adicionales")
+    .default([]),
   precio,
   precioOferta: precio.nullable(),
   destacado: z.boolean(),

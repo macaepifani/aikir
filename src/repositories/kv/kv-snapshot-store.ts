@@ -1,7 +1,8 @@
 import type { CatalogSnapshot } from "@/domain/types";
 import type { SnapshotStore } from "../types";
 
-const CLAVE = "catalog:snapshot:v1";
+// Subir la versión cuando cambie la forma del catálogo, para no leer uno guardado con el formato anterior
+const CLAVE = "catalog:snapshot:v2";
 
 /**
  * Guarda el snapshot en Workers KV. No se usa expirationTtl: el snapshot vencido se conserva

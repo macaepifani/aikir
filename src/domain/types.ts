@@ -19,6 +19,8 @@ export interface Product {
   slug: string;
   descripcion: string;
   categoriaId: string;
+  /** Categorías adicionales donde también aparece (sin repetir categoriaId) */
+  categoriasExtraIds: string[];
   precio: number;
   precioOferta: number | null;
   destacado: boolean;

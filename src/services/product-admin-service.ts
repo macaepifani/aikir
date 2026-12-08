@@ -107,15 +107,28 @@ export class ProductAdminService {
     }
   }
 
-  private categoriaExiste(s: CatalogSnapshot, id: string) {
-    if (!s.categorias.some((c) => c.id === id)) {
+  /** Comprueba que existan todas y devuelve las adicionales sin repetidos ni la principal. */
+  private categoriasValidas(
+    s: CatalogSnapshot,
+    input: { categoriaId: string; categoriasExtraIds: string[] },
+  ): string[] {
+    const existe = (id: string) => s.categorias.some((c) => c.id === id);
+    if (!existe(input.categoriaId)) {
       throw new ValidacionNegocioError("La categoría elegida no existe", "categoriaId");
     }
+    const extras = [...new Set(input.categoriasExtraIds)].filter((id) => id !== input.categoriaId);
+    if (!extras.every(existe)) {
+      throw new ValidacionNegocioError(
+        "Una de las categorías adicionales no existe",
+        "categoriasExtraIds",
+      );
+    }
+    return extras;
   }
 
   async crearProducto(input: CrearProductoInput): Promise<{ id: string; slug: string }> {
     const { snapshot, filas } = await this.o.store.leer();
-    this.categoriaExiste(snapshot, input.categoriaId);
+    const categoriasExtraIds = this.categoriasValidas(snapshot, input);
     this.validarVariantes(input.variantes);
 
     const ahora = this.fecha();
@@ -130,6 +143,7 @@ export class ProductAdminService {
       slug,
       descripcion: input.descripcion,
       categoriaId: input.categoriaId,
+      categoriasExtraIds,
       precio: input.precio,
       precioOferta: input.precioOferta,
       destacado: input.destacado,
@@ -190,7 +204,7 @@ export class ProductAdminService {
     const { producto, fila } = this.buscarProducto(lectura, id);
     if (producto.eliminado) throw new NoEncontradoError("Producto no encontrado");
     if (producto.fechaActualizacion !== input.expectedUpdatedAt) throw new ConflictoError();
-    this.categoriaExiste(snapshot, input.categoriaId);
+    const categoriasExtraIds = this.categoriasValidas(snapshot, input);
 
     const ahora = this.fecha();
     const actualizado: Product = {
@@ -198,6 +212,7 @@ export class ProductAdminService {
       nombre: input.nombre,
       descripcion: input.descripcion,
       categoriaId: input.categoriaId,
+      categoriasExtraIds,
       precio: input.precio,
       precioOferta: input.precioOferta,
       destacado: input.destacado,

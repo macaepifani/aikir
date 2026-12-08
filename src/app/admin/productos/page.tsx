@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { estadoStock, stockTotal } from "@/domain/admin";
-import { nombreCompleto } from "@/domain/categorias";
+import { categoriasDelProducto, nombreCompleto } from "@/domain/categorias";
 import { leerPanelAdmin } from "@/services/admin";
 import { ProductoLista } from "@/components/admin/ProductoLista";
 import { ButtonLink } from "@/components/ui/Button";
@@ -22,7 +22,10 @@ export default async function Productos() {
     .map((p) => ({
       id: p.id,
       nombre: p.nombre,
-      categoria: categorias.get(p.categoriaId) ?? "Sin categoría",
+      categoria:
+        categoriasDelProducto(p)
+          .flatMap((id) => categorias.get(id) ?? [])
+          .join(" · ") || "Sin categoría",
       precio: p.precio,
       precioOferta: p.precioOferta,
       activo: p.activo,

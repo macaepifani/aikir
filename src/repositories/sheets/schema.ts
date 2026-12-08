@@ -17,6 +17,7 @@ export const ENCABEZADOS = {
     "eliminado",
     "fecha_creacion",
     "fecha_actualizacion",
+    "categorias_extra",
   ],
   Variantes: [
     "id",
@@ -57,6 +58,7 @@ export const ENCABEZADOS = {
  */
 export const COLUMNAS_OPCIONALES: Partial<Record<keyof typeof ENCABEZADOS, number>> = {
   Categorias: 1,
+  Productos: 1,
 };
 
 export type Pestana = keyof typeof ENCABEZADOS;
@@ -100,6 +102,8 @@ const productoFila = z
     eliminado: bool,
     fecha_creacion: fecha,
     fecha_actualizacion: fecha,
+    /** ids de categorías adicionales separados por coma; puede quedar vacío */
+    categorias_extra: texto,
   })
   .refine((p) => p.precio_oferta === null || p.precio_oferta < p.precio, {
     message: "precio_oferta debe ser menor que precio",
@@ -151,6 +155,14 @@ export const mappers = {
       slug: r.slug,
       descripcion: r.descripcion,
       categoriaId: r.categoria_id,
+      categoriasExtraIds: [
+        ...new Set(
+          r.categorias_extra
+            .split(",")
+            .map((x) => x.trim())
+            .filter((x) => x !== "" && x !== r.categoria_id),
+        ),
+      ],
       precio: r.precio,
       precioOferta: r.precio_oferta,
       destacado: r.destacado,

@@ -1,4 +1,4 @@
-import { estaActivaEfectiva } from "./categorias";
+import { categoriasDelProducto, estaActivaEfectiva } from "./categorias";
 import type { Category, CatalogSnapshot, Product, ProductImage, ProductVariant } from "./types";
 
 /** Datos que necesita una tarjeta de producto. Sin cantidades de stock (decisión D6). */
@@ -48,7 +48,7 @@ const imagenesOrdenadas = (imagenes: ProductImage[]): ProductImage[] =>
   [...imagenes].sort((a, b) => Number(b.esPrincipal) - Number(a.esPrincipal) || a.orden - b.orden);
 
 /**
- * Productos visibles en listados: activos, no eliminados, con categoría activa y con al menos
+ * Productos visibles en listados: activos, no eliminados, con alguna categoría activa y con al menos
  * una variante comprable (decisión D6). Los agotados quedan fuera, pero su URL sigue existiendo.
  */
 export function productosDisponibles(s: CatalogSnapshot): ProductoDisponible[] {
@@ -57,7 +57,12 @@ export function productosDisponibles(s: CatalogSnapshot): ProductoDisponible[] {
     s.categorias.filter((c) => estaActivaEfectiva(c, s.categorias)).map((c) => c.id),
   );
   return s.productos
-    .filter((p) => p.activo && !p.eliminado && categoriasActivas.has(p.categoriaId))
+    .filter(
+      (p) =>
+        p.activo &&
+        !p.eliminado &&
+        categoriasDelProducto(p).some((id) => categoriasActivas.has(id)),
+    )
     .map((producto) => ({
       producto,
       variantes: variantesComprables(s.variantes.filter((v) => v.productoId === producto.id)),
@@ -80,9 +85,8 @@ export function aTarjeta(d: ProductoDisponible): TarjetaProducto {
 /** Vista liviana de un producto disponible, apta para filtrar en el navegador. */
 export interface ItemCatalogo {
   tarjeta: TarjetaProducto;
-  categoriaSlug: string;
-  /** Slug de la categoría principal si el producto está en una subcategoría (ej. «mujer»); null si no */
-  categoriaPadreSlug: string | null;
+  /** Slugs de sus categorías visibles y de las principales de las que cuelgan (ej. «mujer», «mujer-top») */
+  categoriaSlugs: string[];
   talles: string[];
   colores: Opcion[];
   /** Precio vigente (oferta si hay) */
@@ -93,12 +97,17 @@ export interface ItemCatalogo {
 }
 
 export function aItem(d: ProductoDisponible, categorias: Category[]): ItemCatalogo {
-  const categoria = categorias.find((c) => c.id === d.producto.categoriaId);
-  const padre = categoria?.padreId ? categorias.find((c) => c.id === categoria.padreId) : undefined;
+  const slugs = new Set<string>();
+  for (const id of categoriasDelProducto(d.producto)) {
+    const categoria = categorias.find((c) => c.id === id);
+    if (!categoria || !estaActivaEfectiva(categoria, categorias)) continue;
+    slugs.add(categoria.slug);
+    const padre = categorias.find((c) => c.id === categoria.padreId);
+    if (padre) slugs.add(padre.slug);
+  }
   return {
     tarjeta: aTarjeta(d),
-    categoriaSlug: categoria?.slug ?? "",
-    categoriaPadreSlug: padre?.slug ?? null,
+    categoriaSlugs: [...slugs],
     // Los productos sin talle o sin color (ej. una mochila) no aportan opciones a esos filtros
     talles: [...new Set(d.variantes.map((v) => v.talle.trim()).filter(Boolean))],
     colores: [
@@ -119,9 +128,7 @@ export function filtrarItems(items: ItemCatalogo[], f: Filtros): ItemCatalogo[] 
   const color = f.color ? normalizar(f.color) : "";
   const res = items.filter((it) => {
     // Elegir una categoría principal incluye todo lo que hay en sus subcategorías
-    if (f.categoria && it.categoriaSlug !== f.categoria && it.categoriaPadreSlug !== f.categoria) {
-      return false;
-    }
+    if (f.categoria && !it.categoriaSlugs.includes(f.categoria)) return false;
     if (q && !it.texto.includes(q)) return false;
     if (f.precioMin !== undefined && it.precio < f.precioMin) return false;
     if (f.precioMax !== undefined && it.precio > f.precioMax) return false;
@@ -177,13 +184,18 @@ function compararTalles(a: string, b: string): number {
   return a.localeCompare(b, "es", { numeric: true });
 }
 
-/** Relacionados: misma categoría, disponibles, sin el propio producto. */
+/** Relacionados: comparten alguna categoría, disponibles, sin el propio producto. */
 export function relacionados(
   lista: ProductoDisponible[],
   producto: Product,
   max = 4,
 ): ProductoDisponible[] {
+  const propias = new Set(categoriasDelProducto(producto));
   return lista
-    .filter((d) => d.producto.id !== producto.id && d.producto.categoriaId === producto.categoriaId)
+    .filter(
+      (d) =>
+        d.producto.id !== producto.id &&
+        categoriasDelProducto(d.producto).some((id) => propias.has(id)),
+    )
     .slice(0, max);
 }

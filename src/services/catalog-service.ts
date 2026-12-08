@@ -1,4 +1,4 @@
-import { arbolDeCategorias, estaActivaEfectiva } from "@/domain/categorias";
+import { arbolDeCategorias, categoriasDelProducto, estaActivaEfectiva } from "@/domain/categorias";
 import {
   aItem,
   aTarjeta,
@@ -101,7 +101,7 @@ export class CatalogService {
   async catalogo(): Promise<Catalogo> {
     const s = await this.obtenerSnapshot();
     const items = productosDisponibles(s).map((d) => aItem(d, s.categorias));
-    const conProductos = new Set(items.map((i) => i.categoriaSlug));
+    const conProductos = new Set(items.flatMap((i) => i.categoriaSlugs));
     const categorias: Catalogo["categorias"] = [];
     for (const { categoria, hijas } of arbolDeCategorias(
       s.categorias.filter((c) => estaActivaEfectiva(c, s.categorias)),
@@ -143,7 +143,7 @@ export class CatalogService {
   /** Categorías principales activas con al menos un producto disponible (en ellas o en sus subcategorías). */
   async categorias(): Promise<Category[]> {
     const s = await this.obtenerSnapshot();
-    const ids = new Set(productosDisponibles(s).map((d) => d.producto.categoriaId));
+    const ids = new Set(productosDisponibles(s).flatMap((d) => categoriasDelProducto(d.producto)));
     return arbolDeCategorias(s.categorias.filter((c) => estaActivaEfectiva(c, s.categorias)))
       .filter(({ categoria, hijas }) => ids.has(categoria.id) || hijas.some((h) => ids.has(h.id)))
       .map(({ categoria }) => categoria);
@@ -157,7 +157,12 @@ export class CatalogService {
     const s = await this.obtenerSnapshot();
     const producto = s.productos.find((p) => p.slug === slug);
     if (!producto || !producto.activo || producto.eliminado) return null;
-    const categoria = s.categorias.find((c) => c.id === producto.categoriaId) ?? null;
+    // El recorrido usa la primera categoría visible (normalmente la principal del producto)
+    const propias = categoriasDelProducto(producto).flatMap(
+      (id) => s.categorias.find((c) => c.id === id) ?? [],
+    );
+    const categoria =
+      propias.find((c) => estaActivaEfectiva(c, s.categorias)) ?? propias[0] ?? null;
     const categoriaPadre = categoria?.padreId
       ? (s.categorias.find((c) => c.id === categoria.padreId) ?? null)
       : null;

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { CategoriasExtra } from "@/components/admin/CategoriasExtra";
 import { arbolDeCategorias } from "@/domain/categorias";
 import { llamarAdmin } from "@/features/admin/api";
 import { Button } from "@/components/ui/Button";
@@ -23,6 +24,7 @@ export interface ProductoFormDatos {
   nombre: string;
   descripcion: string;
   categoriaId: string;
+  categoriasExtraIds: string[];
   precio: string;
   precioOferta: string;
   destacado: boolean;
@@ -49,6 +51,7 @@ const VACIO: ProductoFormDatos = {
   nombre: "",
   descripcion: "",
   categoriaId: "",
+  categoriasExtraIds: [],
   precio: "",
   precioOferta: "",
   destacado: false,
@@ -121,6 +124,7 @@ export function ProductoForm({
       nombre: d.nombre,
       descripcion: d.descripcion,
       categoriaId: d.categoriaId,
+      categoriasExtraIds: d.categoriasExtraIds.filter((id) => id !== d.categoriaId),
       precio: entero(d.precio),
       precioOferta: d.precioOferta.trim() === "" ? null : entero(d.precioOferta),
       destacado: d.destacado,
@@ -235,6 +239,14 @@ export function ProductoForm({
           <p className="text-sm text-oferta">{errores["categoriaId"]}</p>
         ) : null}
       </div>
+
+      <CategoriasExtra
+        categorias={categorias}
+        principalId={d.categoriaId}
+        elegidas={d.categoriasExtraIds}
+        onChange={(ids) => poner("categoriasExtraIds", ids)}
+        error={errores["categoriasExtraIds"]}
+      />
 
       <div className="grid grid-cols-2 gap-4">
         <Input

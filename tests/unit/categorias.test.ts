@@ -280,6 +280,7 @@ describe("panel: crear y editar subcategorías", () => {
       nombre: "Top Eclora",
       descripcion: "",
       categoriaId: top.id,
+      categoriasExtraIds: [],
       precio: 1000,
       precioOferta: null,
       destacado: false,
@@ -420,9 +421,9 @@ describe("tienda: categorías en dos niveles", () => {
       .map((d) => d.producto.id)
       .sort();
     expect(visibles).toEqual(["prd_c", "prd_d"]);
-    expect(
-      aItem(productosDisponibles(s)[0] as never, s.categorias).categoriaPadreSlug,
-    ).toBeTruthy();
+    expect(aItem(productosDisponibles(s)[0] as never, s.categorias).categoriaSlugs).toContain(
+      "mujer",
+    );
   });
 
   it("la ficha de un producto trae su categoría y su principal (para «Mujer › Top»)", async () => {

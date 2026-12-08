@@ -48,6 +48,12 @@ export function estaActivaEfectiva(
   return categorias.find((c) => c.id === categoria.padreId)?.activo ?? false;
 }
 
+/** Todas las categorías de un producto: primero la principal y después las adicionales. */
+export const categoriasDelProducto = (p: {
+  categoriaId: string;
+  categoriasExtraIds: readonly string[];
+}): string[] => [p.categoriaId, ...p.categoriasExtraIds];
+
 /** Slug de una subcategoría: incluye a su principal, porque «Remeras» existe en Mujer, Hombre y Unisex. */
 export const prefijoDeSlug = (padre: Category | null, nombre: string): string =>
   padre ? `${padre.nombre} ${nombre}` : nombre;
