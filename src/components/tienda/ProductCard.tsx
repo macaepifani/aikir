@@ -3,6 +3,7 @@ import type { TarjetaProducto } from "@/domain/catalog";
 import { formatearPrecio } from "@/lib/money";
 import { Badge } from "@/components/ui/Badge";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { RotadorFotos, type FotoRotador } from "./RotadorFotos";
 import { TonosProducto } from "./TonosProducto";
 
 interface Props {
@@ -11,22 +12,42 @@ interface Props {
   imagenUrl: string | null;
   /** Versiones de 400/800/1200 px; el navegador elige la más liviana que alcance */
   imagenSrcSet?: string;
+  /** Fotos que se pasan solas; con menos de dos se muestra solo la principal */
+  rotacion?: FotoRotador[];
+  /** Espera antes del primer cambio, para que no cambien todas a la vez */
+  desfaseMs?: number;
   /** Nivel del título según dónde esté la tarjeta (2 si la página solo tiene un h1; 3 bajo un h2) */
   nivelTitulo?: 2 | 3;
 }
 
-export function ProductCard({ producto, imagenUrl, imagenSrcSet, nivelTitulo = 3 }: Props) {
+const TAMANOS = "(min-width: 1024px) 25vw, 50vw";
+
+export function ProductCard({
+  producto,
+  imagenUrl,
+  imagenSrcSet,
+  rotacion = [],
+  desfaseMs,
+  nivelTitulo = 3,
+}: Props) {
   const Titulo = nivelTitulo === 2 ? "h2" : "h3";
   const enOferta = producto.precioOferta !== null;
   return (
     <Link href={`/productos/${producto.slug}`} className="group flex flex-col gap-4">
       <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-hueso">
-        {imagenUrl ? (
+        {rotacion.length > 1 ? (
+          <RotadorFotos
+            fotos={rotacion}
+            desfaseMs={desfaseMs}
+            sizes={TAMANOS}
+            alt={producto.nombre}
+          />
+        ) : imagenUrl ? (
           // Etapa 5: se reemplaza por tamaños responsive (400/800/1200) con Cloudflare Images.
           <img
             src={imagenUrl}
             srcSet={imagenSrcSet}
-            sizes="(min-width: 1024px) 25vw, 50vw"
+            sizes={TAMANOS}
             alt={producto.nombre}
             loading="lazy"
             decoding="async"
@@ -35,7 +56,7 @@ export function ProductCard({ producto, imagenUrl, imagenSrcSet, nivelTitulo = 3
         ) : (
           <PlaceholderImage className="size-full transition-transform duration-700 ease-out group-hover:scale-105" />
         )}
-        <div className="absolute top-3 left-3 flex gap-2">
+        <div className="absolute top-3 left-3 z-10 flex gap-2">
           {enOferta ? <Badge tipo="oferta">Oferta</Badge> : null}
           {producto.nuevo ? <Badge tipo="nuevo">Nuevo</Badge> : null}
         </div>

@@ -33,3 +33,27 @@ describe("tonos de la tarjeta de producto", () => {
     ).toEqual([]);
   });
 });
+
+describe("fotos que se pasan solas", () => {
+  const rotacion = (colores: string[], fotos: number) =>
+    aTarjeta({
+      producto: {} as ProductoDisponible["producto"],
+      variantes: colores.map(
+        (color) => ({ color, codigoColor: null }) as ProductoDisponible["variantes"][number],
+      ),
+      imagenes: Array.from(
+        { length: fotos },
+        (_, i) => ({ clavePublica: `f${i}.webp` }) as ProductoDisponible["imagenes"][number],
+      ),
+    }).rotacion;
+
+  it("rotan hasta 3 fotos si hay al menos dos colores", () => {
+    expect(rotacion(["Negro", "Beige"], 5)).toEqual(["f0.webp", "f1.webp", "f2.webp"]);
+  });
+
+  it("quedan fijas con un solo color, sin color o con una sola foto", () => {
+    expect(rotacion(["Negro", "negro "], 3)).toEqual([]);
+    expect(rotacion(["", ""], 3)).toEqual([]);
+    expect(rotacion(["Negro", "Beige"], 1)).toEqual([]);
+  });
+});

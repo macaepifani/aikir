@@ -16,6 +16,8 @@ export interface TarjetaProducto {
   nuevo: boolean;
   /** Clave pública de la foto principal dentro de R2, o null si no tiene fotos */
   imagen: string | null;
+  /** Fotos que se pasan solas (productos con varios colores); vacío si la tarjeta queda fija */
+  rotacion: string[];
   /** Tonos con stock; las variantes sin tono cargado no aportan ninguno */
   tonos: Tono[];
 }
@@ -90,6 +92,22 @@ function tonosDe(variantes: ProductVariant[]): Tono[] {
   return [...tonos.values()];
 }
 
+/** Cuántas fotos se pasan como máximo en una tarjeta, para no gastar datos del celular. */
+export const MAX_FOTOS_TARJETA = 3;
+
+/**
+ * Las fotos no están asociadas a un color, así que se pasan las del producto (en el orden del panel)
+ * solo cuando tiene al menos dos colores con stock y al menos dos fotos.
+ */
+function fotosQueRotan(d: ProductoDisponible): string[] {
+  const colores = new Set(
+    d.variantes.map((v) => normalizar(v.color) || (v.codigoColor ?? "").toUpperCase()),
+  );
+  colores.delete("");
+  if (colores.size < 2 || d.imagenes.length < 2) return [];
+  return d.imagenes.slice(0, MAX_FOTOS_TARJETA).map((i) => i.clavePublica);
+}
+
 export function aTarjeta(d: ProductoDisponible): TarjetaProducto {
   return {
     slug: d.producto.slug,
@@ -98,6 +116,7 @@ export function aTarjeta(d: ProductoDisponible): TarjetaProducto {
     precioOferta: d.producto.precioOferta,
     nuevo: d.producto.nuevo,
     imagen: d.imagenes[0]?.clavePublica ?? null,
+    rotacion: fotosQueRotan(d),
     tonos: tonosDe(d.variantes),
   };
 }
