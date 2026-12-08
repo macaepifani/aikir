@@ -3,6 +3,7 @@ import type { TarjetaProducto } from "@/domain/catalog";
 import { formatearPrecio } from "@/lib/money";
 import { Badge } from "@/components/ui/Badge";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { TonosProducto } from "./TonosProducto";
 
 interface Props {
   producto: TarjetaProducto;
@@ -53,6 +54,7 @@ export function ProductCard({ producto, imagenUrl, imagenSrcSet, nivelTitulo = 3
             <span>{formatearPrecio(producto.precio)}</span>
           )}
         </p>
+        <TonosProducto tonos={producto.tonos} />
       </div>
     </Link>
   );

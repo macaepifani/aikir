@@ -1,6 +1,12 @@
 import { categoriasDelProducto, estaActivaEfectiva } from "./categorias";
 import type { Category, CatalogSnapshot, Product, ProductImage, ProductVariant } from "./types";
 
+export interface Tono {
+  nombre: string;
+  /** #RRGGBB */
+  codigo: string;
+}
+
 /** Datos que necesita una tarjeta de producto. Sin cantidades de stock (decisión D6). */
 export interface TarjetaProducto {
   slug: string;
@@ -10,6 +16,8 @@ export interface TarjetaProducto {
   nuevo: boolean;
   /** Clave pública de la foto principal dentro de R2, o null si no tiene fotos */
   imagen: string | null;
+  /** Tonos con stock; las variantes sin tono cargado no aportan ninguno */
+  tonos: Tono[];
 }
 
 export interface ProductoDisponible {
@@ -71,6 +79,17 @@ export function productosDisponibles(s: CatalogSnapshot): ProductoDisponible[] {
     .filter((d) => d.variantes.length > 0);
 }
 
+/** Un círculo por tono distinto (dos talles del mismo color cuentan una vez). */
+function tonosDe(variantes: ProductVariant[]): Tono[] {
+  const tonos = new Map<string, Tono>();
+  for (const v of variantes) {
+    if (!v.codigoColor) continue;
+    const codigo = v.codigoColor.toUpperCase();
+    if (!tonos.has(codigo)) tonos.set(codigo, { nombre: v.color.trim(), codigo });
+  }
+  return [...tonos.values()];
+}
+
 export function aTarjeta(d: ProductoDisponible): TarjetaProducto {
   return {
     slug: d.producto.slug,
@@ -79,6 +98,7 @@ export function aTarjeta(d: ProductoDisponible): TarjetaProducto {
     precioOferta: d.producto.precioOferta,
     nuevo: d.producto.nuevo,
     imagen: d.imagenes[0]?.clavePublica ?? null,
+    tonos: tonosDe(d.variantes),
   };
 }
 
