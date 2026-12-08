@@ -30,6 +30,10 @@ El botón **Actualizar catálogo** vuelve a leer la planilla (sirve si editaste 
 
 > El producto aparece en la tienda solo si está **publicado** y tiene **al menos una variante con stock**.
 
+## Foto de cada categoría
+
+En el inicio, cada categoría principal va mostrando las fotos principales de hasta 4 de sus productos (primero destacados y novedades), fundiéndose una con otra. Se actualiza sola y solo usa productos publicados y con stock. La tarjeta recorta en vertical, así que conviene que la prenda esté centrada. Si completás la columna `imagen` de la pestaña `Categorias`, esa foto queda fija.
+
 ## Fotos
 
 En la ficha del producto, sección **Fotos**:

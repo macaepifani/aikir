@@ -1,5 +1,6 @@
 import { getEnv } from "@/config/env";
 import { SITE } from "@/config/site";
+import { claveConAncho, srcSet } from "@/domain/imagenes";
 import { jsonLdOrganizacion, serializarJsonLd } from "@/domain/seo";
 import { urlImagen } from "@/lib/images";
 import { conCatalogo } from "@/services/catalog";
@@ -7,6 +8,7 @@ import { EstadoVacio } from "@/components/tienda/EstadoVacio";
 import { Logo } from "@/components/tienda/Logo";
 import { Marquee } from "@/components/tienda/Marquee";
 import { ProductGrid } from "@/components/tienda/ProductGrid";
+import { RotadorFotos } from "@/components/tienda/RotadorFotos";
 import { SectionHeading } from "@/components/tienda/SectionHeading";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
@@ -88,22 +90,30 @@ export default async function Home() {
           <Reveal>
             <SectionHeading etiqueta="Comprá por" titulo="Categorías" />
             <ul className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
-              {datos.categorias.map((c) => {
-                const foto = urlImagen(c.imagen, PUBLIC_IMAGES_BASE_URL);
+              {datos.categorias.map((c, i) => {
+                // La imagen cargada a mano se usa tal cual; las de productos, en la versión chica
+                const fotos = c.fotos.flatMap((clave) => {
+                  const manual = clave === c.imagen;
+                  const src = urlImagen(
+                    manual ? clave : claveConAncho(clave, 400),
+                    PUBLIC_IMAGES_BASE_URL,
+                  );
+                  if (!src || !PUBLIC_IMAGES_BASE_URL) return [];
+                  return [
+                    { src, srcSet: manual ? undefined : srcSet(clave, PUBLIC_IMAGES_BASE_URL) },
+                  ];
+                });
                 return (
                   <li key={c.id}>
                     <a
                       href={`/productos?categoria=${c.slug}`}
                       className="group relative block aspect-[4/5] overflow-hidden rounded-2xl bg-beige"
                     >
-                      {foto ? (
-                        <img
-                          src={foto}
-                          alt=""
-                          loading="lazy"
-                          className="size-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                      ) : null}
+                      <RotadorFotos
+                        fotos={fotos}
+                        desfaseMs={(i % 4) * 900}
+                        sizes="(min-width: 768px) 25vw, 50vw"
+                      />
                       <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-negro/70 to-transparent p-4 text-crema">
                         <span className="font-display text-2xl">{c.nombre}</span>
                       </span>

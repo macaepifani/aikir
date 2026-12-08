@@ -11,6 +11,7 @@ import {
   type ProductoDisponible,
   type TarjetaProducto,
 } from "@/domain/catalog";
+import { fotosDeCategoria } from "@/domain/fotos-categoria";
 import type {
   CatalogSnapshot,
   Category,
@@ -37,6 +38,11 @@ export interface DetalleProducto {
   imagenes: ProductImage[];
   agotado: boolean;
   relacionados: TarjetaProducto[];
+}
+
+export interface CategoriaPortada extends Category {
+  /** Rutas de las fotos que rotan en su tarjeta; vacío si no hay ninguna */
+  fotos: string[];
 }
 
 export interface Catalogo {
@@ -141,12 +147,19 @@ export class CatalogService {
   }
 
   /** Categorías principales activas con al menos un producto disponible (en ellas o en sus subcategorías). */
-  async categorias(): Promise<Category[]> {
+  async categorias(): Promise<CategoriaPortada[]> {
     const s = await this.obtenerSnapshot();
-    const ids = new Set(productosDisponibles(s).flatMap((d) => categoriasDelProducto(d.producto)));
+    const disponibles = productosDisponibles(s);
+    const ids = new Set(disponibles.flatMap((d) => categoriasDelProducto(d.producto)));
     return arbolDeCategorias(s.categorias.filter((c) => estaActivaEfectiva(c, s.categorias)))
       .filter(({ categoria, hijas }) => ids.has(categoria.id) || hijas.some((h) => ids.has(h.id)))
-      .map(({ categoria }) => categoria);
+      .map(({ categoria }) => ({
+        ...categoria,
+        // Una imagen cargada a mano en la planilla se respeta y queda fija
+        fotos: categoria.imagen
+          ? [categoria.imagen]
+          : fotosDeCategoria(categoria, s.categorias, disponibles),
+      }));
   }
 
   /**
